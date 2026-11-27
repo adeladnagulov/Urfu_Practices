@@ -93,7 +93,7 @@ export function AppLayout() {
       </div>
 
       <main className={styles.main}>
-        <Outlet />
+        <Outlet context={user.status === 'success' ? user.data : null} />
       </main>
     </div>
   )

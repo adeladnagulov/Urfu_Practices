@@ -1,6 +1,6 @@
-import { Link } from 'react-router'
-import { fetchCurrentUser, fetchMyAssignments, fetchStudentDashboard } from '../../api/student'
-import type { StudentAssignment, StudentDashboard } from '../../api/types'
+import { Link, useOutletContext } from 'react-router'
+import { fetchMyAssignments, fetchStudentDashboard } from '../../api/student'
+import type { CurrentUser, StudentAssignment, StudentDashboard } from '../../api/types'
 import { ArrowRightIcon } from '../../components/icons'
 import { StatusBadge } from '../../components/StatusBadge'
 import { studentStateView } from '../../components/status'
@@ -9,10 +9,12 @@ import { useAsync } from '../../lib/useAsync'
 import styles from './OverviewPage.module.css'
 
 function loadOverview() {
-  return Promise.all([fetchCurrentUser(), fetchStudentDashboard(), fetchMyAssignments(3)])
+  return Promise.all([fetchStudentDashboard(), fetchMyAssignments(3)])
 }
 
 export function OverviewPage() {
+  // Пользователь уже загружен каркасом (AppLayout) — второй запрос /auth/me не нужен.
+  const user = useOutletContext<CurrentUser | null>()
   const state = useAsync(loadOverview)
 
   if (state.status === 'loading') {
@@ -26,8 +28,8 @@ export function OverviewPage() {
     )
   }
 
-  const [user, dashboard, assignments] = state.data
-  const firstName = user.full_name.split(' ')[0]
+  const [dashboard, assignments] = state.data
+  const firstName = user?.full_name.split(' ')[0]
   const groupName = dashboard.group.name
 
   return (
@@ -36,7 +38,7 @@ export function OverviewPage() {
         <div>
           <p className={styles.eyebrow}>Студент · {groupName}</p>
           <h1 id="overview-title" className={styles.title}>
-            Добрый день, {firstName}
+            {firstName ? `Добрый день, ${firstName}` : 'Добрый день'}
           </h1>
           <p className={styles.subtitle}>
             Учебная практика · {formatPeriod(dashboard.group.start_date, dashboard.group.end_date)} · {groupName}
