@@ -1,0 +1,99 @@
+@import '@fontsource-variable/inter';
+
+/* Токены из макета Figma (фирменные цвета УрФУ) */
+:root {
+  --magenta: #e50079;
+  --magenta-hover: #c8006a;
+  --magenta-soft: #fdebf4;
+  --blue: #0066ad;
+  --blue-hover: #00538d;
+  --blue-soft: #edf5fb;
+  --green: #267456;
+  --green-soft: #e6f5ee;
+  --amber: #e7b238;
+  --amber-line: #b98422;
+  --amber-ink: #91620b;
+  --amber-soft: #fff4dc;
+  --yellow: #ffd500;
+  --slate: #a9b4c2;
+  --slate-soft: #f1f5f9;
+
+  --ink: #272d38;
+  --muted: #656c79;
+  --line: #e3e7ed;
+  --track: #edf0f5;
+  --page: #f8f8f8;
+  --surface: #ffffff;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --shadow: 0 2px 6px rgba(37, 51, 71, 0.04);
+
+  --font: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --sidebar-w: 232px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
+  font-feature-settings: 'cv11', 'ss03';
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

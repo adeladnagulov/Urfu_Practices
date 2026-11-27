@@ -1,0 +1,350 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    'header header'
+    'sidebar topbar'
+    'sidebar main';
+  min-height: 100vh;
+}
+
+/* ---------- Шапка ---------- */
+
+.header {
+  grid-area: header;
+  display: flex;
+  align-items: flex-start;
+  gap: 48px;
+  min-height: 113px;
+  padding: 22px 34px 18px 40px;
+  background: var(--surface);
+}
+
+.brand {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  flex: 0 0 auto;
+}
+
+.logo {
+  width: 138px;
+  height: auto;
+  margin-top: 2px;
+  color: var(--magenta);
+}
+
+.university {
+  display: flex;
+  flex-direction: column;
+  max-width: 200px;
+}
+
+.universityName {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.universityNote {
+  margin-top: 5px;
+  font-size: 9.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.service {
+  max-width: 350px;
+  padding-top: 1px;
+}
+
+.serviceName {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.serviceNote {
+  margin-top: 10px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.prototype {
+  margin-left: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---------- Боковое меню ---------- */
+
+.sidebar {
+  grid-area: sidebar;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 12px 26px 12px;
+  background: var(--surface);
+}
+
+.sidebarTitle {
+  padding: 0 14px;
+  margin-bottom: 22px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  height: 48px;
+  padding: 0 14px;
+  border-left: 3px solid transparent;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 14px;
+  transition: background-color 120ms ease;
+}
+
+.navLink:hover {
+  background: var(--page);
+}
+
+.navLinkActive,
+.navLinkActive:hover {
+  border-left-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.navIcon {
+  flex: none;
+  color: var(--blue);
+}
+
+.sidebarFooter {
+  margin-top: auto;
+  padding: 0 14px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.footerTitle {
+  margin-bottom: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.footerNote {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ---------- Верхняя панель страницы ---------- */
+
+.topbar {
+  grid-area: topbar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 82px;
+  padding: 14px 34px;
+  background: var(--surface);
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.crumbRoot {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.crumbCurrent {
+  font-size: 14px;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.accountText {
+  display: flex;
+  flex-direction: column;
+  margin-right: 12px;
+}
+
+.accountName {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.accountRole {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.logout:hover {
+  border-color: var(--slate);
+  color: var(--ink);
+}
+
+/* ---------- Контент ---------- */
+
+.main {
+  grid-area: main;
+  min-width: 0;
+  padding: 32px 34px 48px;
+  background: var(--page);
+}
+
+/* ---------- Адаптив ---------- */
+
+@media (max-width: 1100px) {
+  .service {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'header'
+      'topbar'
+      'main';
+    padding-bottom: 64px;
+  }
+
+  .header {
+    min-height: 0;
+    padding: 14px 16px;
+    align-items: center;
+  }
+
+  .logo {
+    width: 92px;
+  }
+
+  .university {
+    display: none;
+  }
+
+  .topbar {
+    min-height: 0;
+    padding: 10px 16px 14px;
+  }
+
+  .accountText {
+    display: none;
+  }
+
+  .main {
+    padding: 24px 16px 40px;
+  }
+
+  /* Меню превращается в нижнюю панель */
+  .sidebar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 10;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .sidebarTitle,
+  .sidebarFooter {
+    display: none;
+  }
+
+  .nav {
+    flex-direction: row;
+    gap: 0;
+  }
+
+  .nav > li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .navLink {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    height: 60px;
+    padding: 0 2px;
+    border-left: 0;
+    border-top: 3px solid transparent;
+    border-radius: 0;
+    font-size: 10.5px;
+  }
+
+  .navLink span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .navLinkActive,
+  .navLinkActive:hover {
+    border-top-color: var(--blue);
+  }
+}
+
+@media (max-width: 480px) {
+  .prototype {
+    display: none;
+  }
+}
