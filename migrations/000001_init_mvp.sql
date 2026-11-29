@@ -4,7 +4,7 @@
 -- and the score against the assignment maximum.
 
 CREATE TABLE users (
-    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
     full_name text NOT NULL,
     login text NOT NULL,
     email text NOT NULL,
@@ -13,7 +13,7 @@ CREATE TABLE users (
     is_active boolean NOT NULL DEFAULT true,
     created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
     role text NOT NULL,
-    group_id integer,
+    group_id uuid,
 
     CONSTRAINT users_full_name_nonempty CHECK (full_name ~ '[^[:space:]]'),
     CONSTRAINT users_login_nonempty CHECK (btrim(login) <> ''),
@@ -31,12 +31,12 @@ CREATE UNIQUE INDEX users_login_ci_uq ON users (lower(btrim(login)));
 CREATE UNIQUE INDEX users_email_ci_uq ON users (lower(btrim(email)));
 
 CREATE TABLE groups (
-    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
     name text NOT NULL,
     description text NOT NULL DEFAULT '',
     start_date date NOT NULL,
     end_date date NOT NULL,
-    curator_id integer NOT NULL,
+    curator_id uuid NOT NULL,
 
     CONSTRAINT groups_name_nonempty CHECK (name ~ '[^[:space:]]'),
     CONSTRAINT groups_dates_ordered CHECK (end_date >= start_date),
@@ -50,8 +50,8 @@ ALTER TABLE users
         REFERENCES groups (id) ON UPDATE RESTRICT ON DELETE RESTRICT;
 
 CREATE TABLE assignments (
-    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    curator_id integer NOT NULL,
+    id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+    curator_id uuid NOT NULL,
     title text NOT NULL,
     description text,
     type text NOT NULL DEFAULT 'task',
@@ -61,8 +61,8 @@ CREATE TABLE assignments (
     status text NOT NULL DEFAULT 'draft',
     created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
     published_at timestamptz,
-    group_id integer,
-    student_id integer,
+    group_id uuid,
+    student_id uuid,
 
     CONSTRAINT assignments_curator_fk FOREIGN KEY (curator_id)
         REFERENCES users (id) ON UPDATE RESTRICT ON DELETE RESTRICT,
@@ -95,9 +95,9 @@ CREATE TABLE assignments (
 );
 
 CREATE TABLE submissions (
-    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    assignment_id integer NOT NULL,
-    student_id integer NOT NULL,
+    id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+    assignment_id uuid NOT NULL,
+    student_id uuid NOT NULL,
     attempt_no integer NOT NULL DEFAULT 1,
     status text NOT NULL DEFAULT 'submitted',
     submitted_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -106,7 +106,7 @@ CREATE TABLE submissions (
     mime_type text NOT NULL,
     size_bytes bigint NOT NULL,
     uploaded_at timestamptz NOT NULL,
-    curator_id integer,
+    curator_id uuid,
     score integer,
     feedback text,
     decision text,
@@ -181,16 +181,44 @@ DECLARE
     previous_status text;
 BEGIN
     IF TG_OP = 'UPDATE' THEN
-        IF ROW(NEW.assignment_id, NEW.student_id, NEW.attempt_no)
-           IS DISTINCT FROM ROW(OLD.assignment_id, OLD.student_id, OLD.attempt_no) THEN
+        IF ROW(NEW.id, NEW.assignment_id, NEW.student_id, NEW.attempt_no)
+           IS DISTINCT FROM ROW(OLD.id, OLD.assignment_id, OLD.student_id, OLD.attempt_no) THEN
             RAISE EXCEPTION 'Submission attempt identity cannot change'
                 USING ERRCODE = '23514';
         END IF;
+
+        IF ROW(NEW.submitted_at, NEW.uploaded_at, NEW.original_name,
+               NEW.mime_type, NEW.size_bytes, NEW.file_data)
+           IS DISTINCT FROM
+           ROW(OLD.submitted_at, OLD.uploaded_at, OLD.original_name,
+               OLD.mime_type, OLD.size_bytes, OLD.file_data) THEN
+            RAISE EXCEPTION 'Submitted file and its metadata cannot change'
+                USING ERRCODE = '23514';
+        END IF;
+
+        IF OLD.published_at IS NOT NULL
+           AND ROW(NEW.status, NEW.curator_id, NEW.score, NEW.feedback,
+                   NEW.decision, NEW.graded_at, NEW.published_at)
+               IS DISTINCT FROM
+               ROW(OLD.status, OLD.curator_id, OLD.score, OLD.feedback,
+                   OLD.decision, OLD.graded_at, OLD.published_at) THEN
+            RAISE EXCEPTION 'Published submission result cannot change'
+                USING ERRCODE = '23514';
+        END IF;
+
         RETURN NEW;
     END IF;
 
+    IF NEW.status IS DISTINCT FROM 'submitted' THEN
+        RAISE EXCEPTION 'A new submission attempt must start as submitted'
+            USING ERRCODE = '23514';
+    END IF;
+
     -- Serialize attempts only for the same assignment and student.
-    PERFORM pg_advisory_xact_lock(NEW.assignment_id, NEW.student_id);
+    PERFORM pg_advisory_xact_lock(hashtextextended(
+        'submission_attempt:' || NEW.assignment_id::text || ':' || NEW.student_id::text,
+        0
+    ));
 
     SELECT attempt_no, status INTO previous_attempt, previous_status
     FROM submissions
@@ -225,7 +253,7 @@ $$;
 -- +goose StatementEnd
 
 CREATE TRIGGER submissions_enforce_attempt
-BEFORE INSERT OR UPDATE OF assignment_id, student_id, attempt_no ON submissions
+BEFORE INSERT OR UPDATE ON submissions
 FOR EACH ROW EXECUTE FUNCTION enforce_submission_attempt();
 
 CREATE INDEX users_group_idx ON users (group_id);
