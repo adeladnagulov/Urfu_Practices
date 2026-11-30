@@ -7,6 +7,7 @@ import { GradesPage } from './pages/student/GradesPage'
 import { MessagesPage } from './pages/student/MessagesPage'
 import { OverviewPage } from './pages/student/OverviewPage'
 import { PortfolioPage } from './pages/student/PortfolioPage'
+import { ProfilePage } from './pages/student/ProfilePage'
 import { TasksPage } from './pages/student/TasksPage'
 import './index.css'
 
@@ -21,7 +22,7 @@ const router = createBrowserRouter([
       { path: 'grades', element: <GradesPage /> },
       { path: 'portfolio', element: <PortfolioPage /> },
       { path: 'messages', element: <MessagesPage /> },
-      { path: 'profile', element: <PlaceholderPage title="Профиль" /> },
+      { path: 'profile', element: <ProfilePage /> },
       { path: '*', element: <PlaceholderPage title="Страница не найдена" /> },
     ],
   },
