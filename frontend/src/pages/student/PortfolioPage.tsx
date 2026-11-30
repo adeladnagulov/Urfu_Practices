@@ -1,6 +1,6 @@
-import { Link, useOutletContext } from 'react-router'
+import { Link } from 'react-router'
 import { fetchMyAssignments, fetchStudentDashboard } from '../../api/student'
-import type { CurrentUser } from '../../api/types'
+import { useCurrentUser } from '../../app/userContext'
 import { PageHeader } from '../../components/PageHeader'
 import { StatusBadge } from '../../components/StatusBadge'
 import { pluralPoints } from '../../lib/format'
@@ -12,7 +12,7 @@ function loadPortfolio() {
 }
 
 export function PortfolioPage() {
-  const user = useOutletContext<CurrentUser | null>()
+  const { user } = useCurrentUser()
   const state = useAsync(loadPortfolio)
 
   if (state.status === 'loading') {

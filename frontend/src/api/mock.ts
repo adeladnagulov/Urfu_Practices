@@ -6,6 +6,7 @@ export const mockCurrentUser: CurrentUser = {
   email: 'ivanov@urfu.me',
   full_name: 'Алексей Иванов',
   role: 'STUDENT',
+  position: 'Студент · РИ-330944',
 }
 
 const group = {

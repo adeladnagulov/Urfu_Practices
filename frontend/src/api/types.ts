@@ -17,6 +17,8 @@ export interface CurrentUser {
   email: string
   full_name: string
   role: Role
+  /** Подпись профиля под именем: «Студент · РИ-330944» */
+  position: string
 }
 
 export interface GroupShort {

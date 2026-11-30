@@ -11,6 +11,13 @@ export function fetchCurrentUser(): Promise<CurrentUser> {
   return delay(mockCurrentUser)
 }
 
+// shortcut: у студента в контракте нет правки профиля — путь по образцу /admin/profile (раздел 10.7)
+/** PATCH /api/v1/profile */
+export function updateProfile(changes: Pick<CurrentUser, 'full_name' | 'position'>): Promise<CurrentUser> {
+  Object.assign(mockCurrentUser, changes)
+  return delay(mockCurrentUser)
+}
+
 /** GET /api/v1/dashboard */
 export function fetchStudentDashboard(): Promise<StudentDashboard> {
   return delay(mockStudentDashboard)

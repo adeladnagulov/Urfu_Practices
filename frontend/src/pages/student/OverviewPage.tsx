@@ -1,7 +1,8 @@
-import { Link, useOutletContext } from 'react-router'
+import { Link } from 'react-router'
 import { fetchMyAssignments, fetchStudentDashboard } from '../../api/student'
-import type { CurrentUser, StudentAssignment, StudentDashboard } from '../../api/types'
+import type { StudentAssignment, StudentDashboard } from '../../api/types'
 import { ArrowRightIcon } from '../../components/icons'
+import { useCurrentUser } from '../../app/userContext'
 import { PageHeader } from '../../components/PageHeader'
 import { TaskList } from '../../components/TaskList'
 import { dayAndMonth, formatDate, formatPeriod } from '../../lib/format'
@@ -14,7 +15,7 @@ function loadOverview() {
 
 export function OverviewPage() {
   // Пользователь уже загружен каркасом (AppLayout) — второй запрос /auth/me не нужен.
-  const user = useOutletContext<CurrentUser | null>()
+  const { user } = useCurrentUser()
   const state = useAsync(loadOverview)
 
   if (state.status === 'loading') {

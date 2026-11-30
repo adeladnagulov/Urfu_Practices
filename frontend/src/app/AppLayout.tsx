@@ -1,18 +1,22 @@
+import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { fetchCurrentUser } from '../api/student'
+import type { CurrentUser } from '../api/types'
 import { ArrowUpRightIcon } from '../components/icons'
 import { Logo } from '../components/Logo'
 import { initials } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { studentNav } from './navigation'
+import type { LayoutContext } from './userContext'
 import styles from './AppLayout.module.css'
-
-// Пока нет авторизации, группа студента — заглушка (придёт из GET /auth/me).
-const GROUP_NAME = 'РИ-330944'
 
 export function AppLayout() {
   const { pathname } = useLocation()
-  const user = useAsync(fetchCurrentUser)
+  const loaded = useAsync(fetchCurrentUser)
+  // После сохранения профиля шапка показывает новые данные без перезагрузки
+  const [edited, setEdited] = useState<CurrentUser | null>(null)
+  const user = edited ?? (loaded.status === 'success' ? loaded.data : null)
+  const context: LayoutContext = { user, setUser: setEdited }
   const current = studentNav.find((item) =>
     item.to === '/' ? pathname === '/' : pathname.startsWith(item.to),
   )
@@ -73,14 +77,14 @@ export function AppLayout() {
         </nav>
 
         <div className={styles.account}>
-          {user.status === 'success' && (
+          {user && (
             <>
               <span className={styles.avatar} aria-hidden="true">
-                {initials(user.data.full_name)}
+                {initials(user.full_name)}
               </span>
               <span className={styles.accountText}>
-                <span className={styles.accountName}>{user.data.full_name}</span>
-                <span className={styles.accountRole}>Студент · {GROUP_NAME}</span>
+                <span className={styles.accountName}>{user.full_name}</span>
+                <span className={styles.accountRole}>{user.position}</span>
               </span>
             </>
           )}
@@ -93,7 +97,7 @@ export function AppLayout() {
       </div>
 
       <main className={styles.main}>
-        <Outlet context={user.status === 'success' ? user.data : null} />
+        <Outlet context={context} />
       </main>
     </div>
   )

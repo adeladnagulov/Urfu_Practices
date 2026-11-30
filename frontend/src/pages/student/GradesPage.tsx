@@ -1,6 +1,6 @@
-import { useOutletContext } from 'react-router'
 import { fetchMyAssignments, fetchStudentDashboard } from '../../api/student'
-import type { CurrentUser, StudentAssignment } from '../../api/types'
+import type { StudentAssignment } from '../../api/types'
+import { useCurrentUser } from '../../app/userContext'
 import { PageHeader } from '../../components/PageHeader'
 import { studentStateView } from '../../components/status'
 import { downloadText, toCsv } from '../../lib/csv'
@@ -19,7 +19,7 @@ function totals(assignments: StudentAssignment[]) {
 }
 
 export function GradesPage() {
-  const user = useOutletContext<CurrentUser | null>()
+  const { user } = useCurrentUser()
   const state = useAsync(loadGrades)
 
   if (state.status === 'loading') {

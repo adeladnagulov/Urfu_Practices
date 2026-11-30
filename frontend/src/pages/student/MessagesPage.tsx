@@ -1,7 +1,8 @@
 import { useCallback, useState, type FormEvent } from 'react'
-import { useOutletContext, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { fetchConversations, fetchMessages, fetchStudentDashboard, sendMessage } from '../../api/student'
-import type { ChatUser, CurrentUser, Message } from '../../api/types'
+import type { ChatUser, Message } from '../../api/types'
+import { useCurrentUser } from '../../app/userContext'
 import { PageHeader } from '../../components/PageHeader'
 import { formatDateTime } from '../../lib/format'
 import { useAsync } from '../../lib/useAsync'
@@ -69,7 +70,7 @@ export function MessagesPage() {
 }
 
 function Chat({ peer }: { peer: ChatUser }) {
-  const me = useOutletContext<CurrentUser | null>()
+  const { user: me } = useCurrentUser()
   const load = useCallback(() => fetchMessages(peer.id), [peer.id])
   const messages = useAsync(load)
   // Отправленные в этом диалоге сообщения дописываются к загруженным без повторного запроса
