@@ -56,6 +56,9 @@ export interface StudentDashboard {
 
 /** Элемент GET /api/v1/assignments для роли STUDENT */
 export interface StudentAssignment extends AssignmentShort {
+  description: string
+  /** Навыки для портфолио; поле предложено в контракте (раздел 10.5) */
+  tags: string[]
   student_state: StudentState
   my_submission: {
     id: string

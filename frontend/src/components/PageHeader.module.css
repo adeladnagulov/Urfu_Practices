@@ -62,3 +62,9 @@
     margin-bottom: 0;
   }
 }
+
+@media print {
+  .action {
+    display: none;
+  }
+}

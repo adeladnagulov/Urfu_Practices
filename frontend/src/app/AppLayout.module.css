@@ -348,3 +348,20 @@
     display: none;
   }
 }
+
+/* Печать («Скачать портфолио» → «Сохранить как PDF»): только шапка УрФУ и содержимое страницы */
+@media print {
+  .shell {
+    display: block;
+  }
+
+  .sidebar,
+  .account {
+    display: none;
+  }
+
+  .main {
+    padding: 24px 0 0;
+    background: none;
+  }
+}

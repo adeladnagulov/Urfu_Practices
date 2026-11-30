@@ -19,6 +19,8 @@ export const mockAssignments: StudentAssignment[] = [
   {
     id: 'a1',
     title: 'Прототип личного кабинета',
+    description: 'Сверстайте личный кабинет студента по макету: обзор, задания, оценки.',
+    tags: ['Вёрстка', 'React'],
     type: 'task',
     deadline: '2026-06-18T18:59:00Z',
     max_score: 15,
@@ -28,6 +30,8 @@ export const mockAssignments: StudentAssignment[] = [
   {
     id: 'a2',
     title: 'Отчёт о выполненной работе',
+    description: 'Опишите выполненные задачи, использованные технологии и выводы по практике.',
+    tags: ['Документация'],
     type: 'report',
     deadline: '2026-06-20T18:59:00Z',
     max_score: 10,
@@ -43,6 +47,8 @@ export const mockAssignments: StudentAssignment[] = [
   {
     id: 'a3',
     title: 'Развернуть проект на сервере',
+    description: 'Подготовьте инструкцию по запуску и разверните приложение. Опишите окружение и выполненные проверки.',
+    tags: ['Git', 'Развёртывание'],
     type: 'task',
     deadline: '2026-06-24T18:59:00Z',
     max_score: 12,

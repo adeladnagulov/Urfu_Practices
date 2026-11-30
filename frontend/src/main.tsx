@@ -5,6 +5,7 @@ import { AppLayout } from './app/AppLayout'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { GradesPage } from './pages/student/GradesPage'
 import { OverviewPage } from './pages/student/OverviewPage'
+import { PortfolioPage } from './pages/student/PortfolioPage'
 import { TasksPage } from './pages/student/TasksPage'
 import './index.css'
 
@@ -17,7 +18,7 @@ const router = createBrowserRouter([
       { path: 'tasks', element: <TasksPage /> },
       { path: 'tasks/:id', element: <PlaceholderPage title="Задание" /> },
       { path: 'grades', element: <GradesPage /> },
-      { path: 'portfolio', element: <PlaceholderPage title="Портфолио" /> },
+      { path: 'portfolio', element: <PortfolioPage /> },
       { path: 'messages', element: <PlaceholderPage title="Сообщения" /> },
       { path: 'profile', element: <PlaceholderPage title="Профиль" /> },
       { path: '*', element: <PlaceholderPage title="Страница не найдена" /> },
