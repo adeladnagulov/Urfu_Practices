@@ -12,6 +12,16 @@ npm run lint
 npm test         # юнит-тесты (node --test, файлы *.test.ts)
 ```
 
+## Запуск через Docker
+
+Нужен только Docker Desktop — Node.js и `npm install` не нужны, сборка идёт внутри контейнера.
+
+```bash
+cd docker
+docker compose up -d --build frontend   # http://localhost:8080
+docker compose stop frontend
+```
+
 ## Структура
 
 ```
