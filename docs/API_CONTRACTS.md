@@ -230,6 +230,7 @@ Access-токен действителен в течение 1800 секунд (
       "description": "Учебная практика ИРИТ-РТФ",
       "start_date": "2026-06-01",
       "end_date": "2026-06-28",
+      "academic_group": "РИ-330944",
       "curator": { "id": "…", "full_name": "Анна Петрова" },
       "students_count": 25,
       "assignments_count": 4
@@ -470,122 +471,207 @@ Access-токен действителен в течение 1800 секунд (
 
 ---
 
-### 10. Админ-панель
+### 10. Админ-панель (методист)
 
-Все эндпоинты раздела доступны только роли `ADMIN` и лежат под `/api/v1/admin/...`. Админ заводит пользователей и группы (самостоятельной регистрации нет) и видит данные всех групп.
+Админ-панелью пользуется методист — роль `ADMIN`. Он создаёт практики, назначает наставников (`CURATOR`) и видит работы и оценки всех групп. Все эндпоинты раздела доступны только `ADMIN` и лежат под `/api/v1/admin/...`.
 
-- Вход общий: `POST /api/v1/auth/login`. По `role: "ADMIN"` из ответа `GET /api/v1/auth/me` фронт открывает админ-панель.
-- Не-админ на любом эндпоинте раздела получает `403 forbidden`, без токена — `401 unauthorized`.
-- Пользователей не удаляют, а блокируют (`is_active: false`): у них могут быть сдачи и оценки. Заблокированный не может войти.
+- Вход общий: `POST /api/v1/auth/login`. По `role: "ADMIN"` из `GET /api/v1/auth/me` фронт открывает админ-панель.
+- Не-админ получает `403 forbidden`, запрос без токена — `401 unauthorized`.
+- «Практика» в интерфейсе — это группа из раздела 5. У группы есть поле `academic_group` — код академической группы (`РИ-330944`), отдельное от названия.
+- `max_score` — максимальный балл задания (из схемы PR #2).
 
-#### GET /api/v1/admin/dashboard
-Главный экран админ-панели.
+#### 10.1. Обзор
+
+##### GET /api/v1/admin/dashboard
 ```json
 {
-  "counters": { "groups": 4, "active_groups": 2, "students": 96, "curators": 5, "awaiting_review": 14 }
+  "counters": { "practices": 1, "students": 3, "under_review": 2, "accepted": 1 },
+  "practices": [
+    {
+      "id": "…",
+      "name": "Учебная практика 2026",
+      "academic_group": "РИ-330944",
+      "start_date": "2026-06-01",
+      "end_date": "2026-06-28",
+      "curator": { "id": "…", "full_name": "Анна Петрова" }
+    }
+  ],
+  "progress": { "accepted": 1, "total": 7 },
+  "upcoming_deadlines": [ { "id": "…", "title": "Прототип личного кабинета", "deadline": "2026-06-18T18:59:00Z" } ]
 }
 ```
+- `practices` — до 5 ближайших практик; «Смотреть все» ведёт на `GET /admin/groups`.
+- `progress.total` — число назначенных пар «задание × студент», `accepted` — из них принятых (`graded`).
+- `under_review` — сдачи в статусах `submitted` и `under_review`.
 
-#### GET /api/v1/admin/users
-Экран «Участники».
+#### 10.2. Практики
 
-**Query:** `role` (`STUDENT` | `CURATOR` | `ADMIN`), `group_id`, `is_active`, `search` (ФИО, логин, email), `page`, `page_size`, `sort` (`full_name`, `-created_at`).
+##### GET /api/v1/admin/groups
+**Query:** `active` (идёт сейчас), `curator_id`, `search`, `page`, `page_size`.
+**Response 200:** как у `GET /api/v1/groups`, у элементов есть `academic_group`.
+
+##### POST /api/v1/admin/groups
+Модалка «Новая практика».
+```json
+{
+  "name": "Учебная практика 2026",
+  "academic_group": "РИ-330944",
+  "start_date": "2026-06-01",
+  "end_date": "2026-06-28",
+  "curator_id": "…"
+}
+```
+Список наставников для поля «Наставник» — `GET /admin/users?role=CURATOR`.
+**Response** `201 Created` — объект группы. **Ошибки:** `400 invalid_request` (`end_date` раньше `start_date`, `curator_id` не наставник).
+
+##### GET, PATCH, DELETE /api/v1/admin/groups/{id}
+- `GET` — объект группы.
+- `PATCH` — те же поля, что при создании; передаются только изменённые.
+- `DELETE` — только пустая группа (без студентов и заданий), `204 No Content`.
+
+**Ошибки:** `400 invalid_request`, `404 group_not_found`, `409 group_not_empty`.
+
+##### GET /api/v1/admin/groups/{id}/students
+Состав группы. Ответ — как у `GET /api/v1/groups/{id}/students`. Нужен, например, для выбора студента на экране «Портфолио».
+
+#### 10.3. Работы студентов
+
+##### GET /api/v1/admin/student-assignments
+Экран «Практики и задания»: плоский список «задание × студент», включая несданные.
+
+**Query:** `group_id`, `student_id`, `assignment_id`, `student_state` (через запятую), `sort` (`deadline`, `student`), `page`, `page_size`.
 
 **Response 200:**
 ```json
 {
   "items": [
     {
-      "id": "…",
-      "login": "ivanov",
-      "email": "ivanov@urfu.me",
-      "full_name": "Иванов Иван Иванович",
-      "role": "STUDENT",
-      "is_active": true,
-      "group": { "id": "…", "name": "Учебная практика 2026 · РИ-330944" },
-      "created_at": "2026-09-01T08:00:00Z"
+      "assignment": { "id": "…", "title": "Прототип личного кабинета", "deadline": "2026-06-18T18:59:00Z", "max_score": 15 },
+      "student": { "id": "…", "full_name": "Мария Орлова" },
+      "student_state": "under_review",
+      "score": null
     }
   ],
-  "total": 1, "page": 1, "page_size": 20
+  "total": 7, "page": 1, "page_size": 20
 }
 ```
+Подписи в интерфейсе: `not_submitted`, `overdue`, `revision_required` — «В работе»; `submitted`, `under_review` — «На проверке»; `graded` — «Принято».
 
-#### POST /api/v1/admin/users
+##### GET /api/v1/admin/assignments/{assignment_id}/students/{student_id}
+Модалка работы: описание, история сдачи, комментарии.
 ```json
 {
-  "login": "ivanov",
-  "email": "ivanov@urfu.me",
-  "full_name": "Иванов Иван Иванович",
-  "role": "STUDENT",
-  "group_id": "…",
-  "password": "TempPassword123!"
+  "assignment": { "id": "…", "title": "Развернуть проект на сервере", "description": "Подготовьте инструкцию…", "deadline": "2026-06-24T18:59:00Z", "max_score": 12 },
+  "student": { "id": "…", "full_name": "Алексей Иванов" },
+  "student_state": "graded",
+  "score": 12,
+  "attempts": [
+    {
+      "submission_id": "…",
+      "number": 1,
+      "submitted_at": "2026-06-14T09:00:00Z",
+      "comment": "Инструкция по запуску готова.",
+      "file": { "original_name": "deploy.zip", "mime_type": "application/zip", "size_bytes": 20480, "download_url": "/api/v1/submissions/{id}/file" }
+    }
+  ],
+  "comments": [
+    { "id": "…", "author": { "id": "…", "full_name": "Анна Петрова", "role": "CURATOR" }, "text": "Инструкция понятная, все шаги воспроизводятся.", "created_at": "2026-06-14T12:00:00Z" }
+  ]
 }
 ```
-`group_id` обязателен для `STUDENT` и должен быть `null` для `CURATOR` и `ADMIN`. Поэтому порядок заполнения: куратор → группа → студенты.
-**Response** `201 Created` — объект пользователя.
-**Ошибки:** `400 invalid_request`, `404 group_not_found`, `409 login_taken`, `409 email_taken`.
+`ADMIN` может скачать файл любой сдачи по `download_url`.
+**Ошибки:** `404 assignment_not_found`, `404 user_not_found`, `409 not_assigned` — задание не назначено этому студенту.
 
-#### GET /api/v1/admin/users/{id}
-**Response** `200 OK` — объект пользователя. **Ошибки:** `404 user_not_found`.
-
-#### PATCH /api/v1/admin/users/{id}
-Изменение ФИО, email, роли, группы студента, блокировка (`is_active`). Передаются только изменённые поля.
+##### POST /api/v1/admin/assignments/{assignment_id}/students/{student_id}/comments
 ```json
-{ "full_name": "…", "email": "…", "role": "STUDENT", "group_id": "…", "is_active": false }
+{ "text": "Добавьте скриншоты окружения" }
 ```
-**Response** `200 OK` — обновлённый пользователь.
-**Ошибки:** `400 invalid_request`, `404 user_not_found`, `404 group_not_found`, `409 user_has_related_data` — смена роли или группы при наличии заданий или сдач; `409 email_taken`.
+**Response** `201 Created` — объект комментария. **Ошибки:** `400 invalid_request` (пустой текст), `404`, `409 not_assigned`.
 
-#### POST /api/v1/admin/users/{id}/reset-password
-```json
-{ "new_password": "TempPassword456!" }
-```
-**Response:** `204 No Content`. **Ошибки:** `400 invalid_request` (пароль не прошёл проверку), `404 user_not_found`.
+#### 10.4. Оценки
 
-#### GET /api/v1/admin/groups
-Все группы. Ответ — как у `GET /api/v1/groups`.
-**Query:** `curator_id`, `active` (идёт сейчас), `search`, `page`, `page_size`.
+##### GET /api/v1/admin/grades/sheet?group_id={id}
+Ответ — как у `GET /api/v1/grades/sheet`, плюс `max_score` у каждого задания и `max_total` у строки (сумма `max_score` назначенных заданий, для «12 / 37»).
+**Ошибки:** `400 invalid_request` (нет `group_id`), `404 group_not_found`.
 
-#### POST /api/v1/admin/groups
+##### GET /api/v1/admin/grades/export
+**Query:** `group_id`, `format` (`csv` | `xlsx`). **Response** `200 OK` — файл (заголовки как в 3.3).
+
+#### 10.5. Портфолио
+
+##### GET /api/v1/admin/students/{id}/portfolio
+Принятые работы студента.
 ```json
 {
-  "name": "Учебная практика 2026 · РИ-330944",
-  "description": "",
-  "start_date": "2026-06-01",
-  "end_date": "2026-06-28",
-  "curator_id": "…"
+  "student": { "id": "…", "full_name": "Алексей Иванов" },
+  "items": [
+    {
+      "assignment": { "id": "…", "title": "Развернуть проект на сервере", "description": "Подготовьте инструкцию…", "max_score": 12, "tags": ["Git", "Развёртывание"] },
+      "score": 12,
+      "accepted_at": "2026-06-14T12:00:00Z"
+    }
+  ]
 }
 ```
-**Response** `201 Created` — объект группы. **Ошибки:** `400 invalid_request` (например, `end_date` раньше `start_date` или `curator_id` указывает не на куратора).
+«Открыть работу» — `GET /admin/assignments/{assignment_id}/students/{student_id}`.
+Нужно поле `tags` (массив строк) у задания: наставник задаёт его при создании и правке задания (раздел 6).
+**Ошибки:** `404 user_not_found`.
 
-#### GET /api/v1/admin/groups/{id}
-**Response** `200 OK` — объект группы. **Ошибки:** `404 group_not_found`.
+##### GET /api/v1/admin/students/{id}/portfolio/export
+«Скачать портфолио». **Response** `200 OK` — PDF-файл.
 
-#### PATCH /api/v1/admin/groups/{id}
-Изменение полей группы, в том числе смена куратора (`curator_id`). Передаются только изменённые поля.
+#### 10.6. Сообщения
+
+##### GET /api/v1/admin/conversations
+Собеседники методиста — студенты и наставники его практик, в том числе те, с кем переписки ещё нет.
 ```json
-{ "name": "…", "description": "…", "start_date": "2026-06-01", "end_date": "2026-06-28", "curator_id": "…" }
+[
+  {
+    "user": { "id": "…", "full_name": "Алексей Иванов", "role": "STUDENT", "position": "РИ-330944" },
+    "last_message": null,
+    "unread_count": 0
+  }
+]
 ```
-**Response** `200 OK` — обновлённая группа. **Ошибки:** `400 invalid_request`, `404 group_not_found`.
 
-#### DELETE /api/v1/admin/groups/{id}
-Удалить можно только пустую группу (без студентов и заданий). **Response:** `204 No Content`. **Ошибки:** `404 group_not_found`, `409 group_not_empty`.
+##### GET /api/v1/admin/conversations/{user_id}/messages
+**Query:** `before` (id сообщения, для подгрузки старых), `page_size`.
+```json
+{ "items": [ { "id": "…", "author_id": "…", "text": "…", "created_at": "2026-06-14T12:00:00Z" } ] }
+```
 
-#### GET /api/v1/admin/groups/{id}/students
-Состав группы. Ответ — как у `GET /api/v1/groups/{id}/students`. Студент попадает в группу через `POST /admin/users` или `PATCH /admin/users/{id}` с `group_id`.
+##### POST /api/v1/admin/conversations/{user_id}/messages
+```json
+{ "text": "Добрый день!" }
+```
+**Response** `201 Created` — сообщение. **Ошибки:** `400 invalid_request`, `404 user_not_found`.
 
-#### GET /api/v1/admin/grades/sheet?group_id={id}
-Ведомость любой группы. Ответ — как у `GET /api/v1/grades/sheet`. **Ошибки:** `400 invalid_request` (нет `group_id`), `404 group_not_found`.
+#### 10.7. Профиль
 
-#### GET /api/v1/admin/grades/export
-Выгрузка ведомости в Excel.
-**Query:** `group_id` (без него — все группы), `format` (`xlsx` | `csv`).
-**Response** `200 OK` — файл (заголовки как в 3.3). **Ошибки:** `404 group_not_found`.
+##### GET /api/v1/admin/profile
+Данные для шапки и экрана «Профиль».
+```json
+{ "id": "…", "full_name": "Елена Смирнова", "position": "Методист · УрФУ" }
+```
+
+##### PATCH /api/v1/admin/profile
+```json
+{ "full_name": "Елена Смирнова", "position": "Методист · УрФУ" }
+```
+**Response** `200 OK` — профиль. **Ошибки:** `400 invalid_request`.
+
+#### 10.8. Пользователи
+
+Экрана в макете нет, но самостоятельной регистрации тоже нет — без этих эндпоинтов некому создать наставников и студентов.
+
+- `GET /api/v1/admin/users` — **Query:** `role`, `group_id`, `is_active`, `search`, `page`, `page_size`. Элемент: `{ "id", "login", "email", "full_name", "role", "position", "is_active", "group": { "id", "name" } | null, "created_at" }`.
+- `POST /api/v1/admin/users` — `{ "login", "email", "full_name", "role", "position", "group_id", "password" }`. `group_id` обязателен для `STUDENT` и `null` для остальных. **Ошибки:** `400 invalid_request`, `404 group_not_found`, `409 login_taken`, `409 email_taken`.
+- `PATCH /api/v1/admin/users/{id}` — правка тех же полей и блокировка (`is_active: false`); пользователей не удаляют. **Ошибки:** `404 user_not_found`, `409 email_taken`, `409 user_has_related_data` (смена роли или группы при наличии сдач).
+- `POST /api/v1/admin/users/{id}/reset-password` — `{ "new_password": "…" }`, `204 No Content`.
 
 #### После MVP
-- `GET /api/v1/admin/appeals?status=` — все апелляции.
+- `GET /api/v1/admin/appeals?status=` — все апелляции (раздел 9).
 - `POST /api/v1/admin/appeals/{id}/resolve` — `{ "decision": "accepted", "new_score": 8, "comment": "Раздел 3 засчитан" }`, `decision`: `accepted` | `rejected`.
-- `GET /api/v1/admin/audit-logs?action=&actor_id=&from=&to=` — журнал: вход, создание и изменение заданий, публикация результатов, смена ролей. Элемент: `{ "id", "action", "actor": { "id", "full_name" }, "entity": { "type", "id" }, "changes", "created_at" }`.
 
 ---
 
@@ -618,15 +704,22 @@ Access-токен действителен в течение 1800 секунд (
 | GET | /appeals, /appeals/{id} | STUDENT | Свои апелляции | Позже |
 | GET | /notifications | все | Список уведомлений | Позже |
 | POST | /notifications/read | все | Отметить прочитанными | Позже |
-| GET | /admin/dashboard | ADMIN | Главный экран админ-панели | MVP |
-| GET, POST | /admin/users | ADMIN | Список и создание пользователей | MVP |
-| GET, PATCH | /admin/users/{id} | ADMIN | Карточка, правка, блокировка | MVP |
-| POST | /admin/users/{id}/reset-password | ADMIN | Сброс пароля | MVP |
-| GET, POST | /admin/groups | ADMIN | Все группы, создание группы | MVP |
-| GET, PATCH, DELETE | /admin/groups/{id} | ADMIN | Карточка, правка, удаление группы | MVP |
+| GET | /admin/dashboard | ADMIN | Обзор методиста | MVP |
+| GET, POST | /admin/groups | ADMIN | Практики, создание практики | MVP |
+| GET, PATCH, DELETE | /admin/groups/{id} | ADMIN | Карточка, правка, удаление практики | MVP |
 | GET | /admin/groups/{id}/students | ADMIN | Состав группы | MVP |
-| GET | /admin/grades/sheet | ADMIN | Ведомость любой группы | MVP |
-| GET | /admin/grades/export | ADMIN | Выгрузка ведомости | MVP |
+| GET | /admin/student-assignments | ADMIN | Список работ «задание × студент» | MVP |
+| GET | /admin/assignments/{assignment_id}/students/{student_id} | ADMIN | Модалка работы: попытки, комментарии | MVP |
+| POST | /admin/assignments/{assignment_id}/students/{student_id}/comments | ADMIN | Комментарий к работе | MVP |
+| GET | /admin/grades/sheet | ADMIN | Ведомость с максимумами | MVP |
+| GET | /admin/grades/export | ADMIN | Выгрузка ведомости (CSV) | MVP |
+| GET | /admin/students/{id}/portfolio | ADMIN | Портфолио студента | MVP |
+| GET | /admin/students/{id}/portfolio/export | ADMIN | Скачать портфолио (PDF) | MVP |
+| GET | /admin/conversations | ADMIN | Собеседники | MVP |
+| GET, POST | /admin/conversations/{user_id}/messages | ADMIN | Переписка | MVP |
+| GET, PATCH | /admin/profile | ADMIN | Профиль методиста | MVP |
+| GET, POST | /admin/users | ADMIN | Пользователи (без экрана) | MVP |
+| PATCH | /admin/users/{id} | ADMIN | Правка, блокировка | MVP |
+| POST | /admin/users/{id}/reset-password | ADMIN | Сброс пароля | MVP |
 | GET | /admin/appeals | ADMIN | Все апелляции | Позже |
 | POST | /admin/appeals/{id}/resolve | ADMIN | Решение по апелляции | Позже |
-| GET | /admin/audit-logs | ADMIN | Журнал действий | Позже |
