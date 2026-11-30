@@ -1,0 +1,27 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.label {
+  font-size: 14px;
+}
+
+.label + .input {
+  margin-top: 8px;
+}
+
+.input + .label {
+  margin-top: 22px;
+}
+
+.ok {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--green);
+}
+
+.save {
+  margin-top: 16px;
+}

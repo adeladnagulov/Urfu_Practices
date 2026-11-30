@@ -1,0 +1,237 @@
+/* ---------- Показатели ---------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 24px;
+}
+
+.stat {
+  min-height: 114px;
+  padding: 22px 20px;
+  border: 1px solid;
+  border-top-width: 3px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.statBlue {
+  border-color: var(--blue);
+}
+
+.statGreen {
+  border-color: var(--green);
+}
+
+.statAmber {
+  border-color: var(--amber);
+}
+
+.statSlate {
+  border-color: var(--slate);
+}
+
+.statLabel {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.statValue {
+  margin: 10px 0 0;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Панели ---------- */
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 22px;
+  margin-bottom: 24px;
+}
+
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.panelTitle {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.moreLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.moreLink:hover {
+  color: var(--blue-hover);
+  text-decoration: underline;
+}
+
+/* ---------- Прогресс и сроки ---------- */
+
+.percent {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  height: 6px;
+  margin-top: 16px;
+  border-radius: 3px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.trackFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--blue);
+}
+
+.progressRow {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.progressValue {
+  color: var(--ink);
+}
+
+.deadlinesTitle {
+  margin: 38px 0 16px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.deadlines {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deadline {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.dateBox {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 54px;
+  border-radius: var(--radius-sm);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.dateDay {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.dateMonth {
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.deadlineTitle {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.deadlineDate {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- Портфолио ---------- */
+
+.portfolio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 26px 26px 26px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--yellow);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.portfolioTitle {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.portfolioText {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Адаптив ---------- */
+
+@media (max-width: 1180px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .portfolio {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stats {
+    gap: 12px;
+  }
+
+  .stat {
+    min-height: 0;
+    padding: 16px;
+  }
+
+  .statValue {
+    font-size: 24px;
+  }
+}
