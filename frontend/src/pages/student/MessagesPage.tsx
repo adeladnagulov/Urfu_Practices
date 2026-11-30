@@ -1,7 +1,7 @@
 import { useCallback, useState, type FormEvent } from 'react'
 import { useOutletContext, useSearchParams } from 'react-router'
 import { fetchConversations, fetchMessages, fetchStudentDashboard, sendMessage } from '../../api/student'
-import type { ChatUser, CurrentUser } from '../../api/types'
+import type { ChatUser, CurrentUser, Message } from '../../api/types'
 import { PageHeader } from '../../components/PageHeader'
 import { formatDateTime } from '../../lib/format'
 import { useAsync } from '../../lib/useAsync'
@@ -70,10 +70,10 @@ export function MessagesPage() {
 
 function Chat({ peer }: { peer: ChatUser }) {
   const me = useOutletContext<CurrentUser | null>()
-  const [version, setVersion] = useState(0)
-  // version в зависимостях — после отправки переписка перечитывается
-  const load = useCallback(() => fetchMessages(peer.id), [peer.id, version])
+  const load = useCallback(() => fetchMessages(peer.id), [peer.id])
   const messages = useAsync(load)
+  // Отправленные в этом диалоге сообщения дописываются к загруженным без повторного запроса
+  const [sent, setSent] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -85,9 +85,9 @@ function Chat({ peer }: { peer: ChatUser }) {
     setSending(true)
     setError(null)
     try {
-      await sendMessage(peer.id, text)
+      const message = await sendMessage(peer.id, text)
+      setSent((list) => [...list, message])
       setDraft('')
-      setVersion((v) => v + 1)
     } catch (err) {
       // Черновик не стираем, чтобы текст не потерялся
       setError(err instanceof Error ? err.message : 'неизвестная ошибка')
@@ -103,18 +103,18 @@ function Chat({ peer }: { peer: ChatUser }) {
       </h2>
 
       <div className={styles.messages} aria-live="polite">
-        {messages.status === 'loading' && !messages.data && <p className={styles.status}>Загружаем переписку…</p>}
+        {messages.status === 'loading' && <p className={styles.status}>Загружаем переписку…</p>}
         {messages.status === 'error' && (
           <p className={styles.status} role="alert">
             Не удалось загрузить переписку: {messages.error.message}.
           </p>
         )}
         {messages.status === 'success' &&
-          (messages.data.length === 0 ? (
+          (messages.data.length + sent.length === 0 ? (
             <p className={styles.status}>Начните переписку.</p>
           ) : (
             <ol className={styles.list}>
-              {messages.data.map((m) => {
+              {[...messages.data, ...sent].map((m) => {
                 const mine = m.author_id === me?.id
                 return (
                   <li key={m.id} className={`${styles.message} ${mine ? styles.mine : ''}`}>
