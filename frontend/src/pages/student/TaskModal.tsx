@@ -21,6 +21,8 @@ export function TaskModal() {
   const navigate = useNavigate()
   const location = useLocation()
   const dialogRef = useRef<HTMLDialogElement>(null)
+  // Где нажали кнопку мыши: выделение текста, отпущенное на подложке, не должно закрывать карточку
+  const pressedOnBackdrop = useRef(false)
 
   const load = useCallback(() => fetchAssignment(id), [id])
   const task = useAsync(load)
@@ -43,7 +45,11 @@ export function TaskModal() {
       className={styles.dialog}
       aria-labelledby="task-title"
       onClose={close}
-      onClick={(e) => e.target === e.currentTarget && dialogRef.current?.close()}
+      onMouseDown={(e) => (pressedOnBackdrop.current = e.target === e.currentTarget)}
+      onClick={(e) => {
+        if (pressedOnBackdrop.current && e.target === e.currentTarget) dialogRef.current?.close()
+        pressedOnBackdrop.current = false
+      }}
     >
       <div className={styles.inner}>
         <header className={styles.head}>
