@@ -1,6 +1,7 @@
 import { fetchMyAssignments, fetchStudentDashboard } from '../../api/student'
 import type { StudentAssignment } from '../../api/types'
 import { useCurrentUser } from '../../app/userContext'
+import { LoadState } from '../../components/LoadState'
 import { PageHeader } from '../../components/PageHeader'
 import { studentStateView } from '../../components/status'
 import { downloadText, toCsv } from '../../lib/csv'
@@ -22,16 +23,7 @@ export function GradesPage() {
   const { user } = useCurrentUser()
   const state = useAsync(loadGrades)
 
-  if (state.status === 'loading') {
-    return <p className={styles.status}>Загружаем оценки…</p>
-  }
-  if (state.status === 'error') {
-    return (
-      <p className={styles.status} role="alert">
-        Не удалось загрузить оценки: {state.error.message}. Обновите страницу.
-      </p>
-    )
-  }
+  if (state.status !== 'success') return <LoadState state={state} what="оценки" />
 
   const [assignments, dashboard] = state.data
   const group = dashboard.group.name
@@ -59,9 +51,9 @@ export function GradesPage() {
         action={assignments.length > 0 ? { label: 'Скачать CSV', onClick: downloadCsv } : undefined}
       />
 
-      <section className={styles.panel} aria-label="Ведомость">
+      <section className="panel" aria-label="Ведомость">
         {assignments.length === 0 ? (
-          <p className={styles.status}>Заданий пока нет — баллы появятся после их публикации.</p>
+          <p className="muted">Заданий пока нет — баллы появятся после их публикации.</p>
         ) : (
           <div className={styles.scroll}>
             <table className={styles.table}>

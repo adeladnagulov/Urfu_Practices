@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { fetchStudentDashboard, updateProfile } from '../../api/student'
 import type { CurrentUser } from '../../api/types'
 import { useCurrentUser } from '../../app/userContext'
+import { LoadState } from '../../components/LoadState'
 import { PageHeader } from '../../components/PageHeader'
 import { useAsync } from '../../lib/useAsync'
 import styles from './ProfilePage.module.css'
@@ -10,15 +11,8 @@ export function ProfilePage() {
   const { user, setUser } = useCurrentUser()
   const dashboard = useAsync(fetchStudentDashboard)
 
-  if (!user || dashboard.status === 'loading') {
-    return <p className={styles.status}>Загружаем профиль…</p>
-  }
-  if (dashboard.status === 'error') {
-    return (
-      <p className={styles.status} role="alert">
-        Не удалось загрузить профиль: {dashboard.error.message}. Обновите страницу.
-      </p>
-    )
+  if (!user || dashboard.status !== 'success') {
+    return <LoadState state={user ? dashboard : { status: 'loading' }} what="профиль" />
   }
 
   return (
@@ -64,13 +58,13 @@ function ProfileForm({ user, onSaved }: { user: CurrentUser; onSaved: (user: Cur
   }
 
   return (
-    <form className={styles.panel} onSubmit={submit} noValidate>
+    <form className={`panel ${styles.form}`} onSubmit={submit} noValidate>
       <label className={styles.label} htmlFor="profile-name">
         Имя и фамилия
       </label>
       <input
         id="profile-name"
-        className={styles.input}
+        className={`field ${styles.input}`}
         autoComplete="name"
         maxLength={200}
         required
@@ -84,7 +78,7 @@ function ProfileForm({ user, onSaved }: { user: CurrentUser; onSaved: (user: Cur
       </label>
       <input
         id="profile-position"
-        className={styles.input}
+        className={`field ${styles.input}`}
         maxLength={100}
         required
         aria-invalid={message?.ok === false && !position.trim() ? true : undefined}
@@ -93,12 +87,12 @@ function ProfileForm({ user, onSaved }: { user: CurrentUser; onSaved: (user: Cur
       />
 
       {message && (
-        <p className={message.ok ? styles.ok : styles.error} role={message.ok ? 'status' : 'alert'}>
+        <p className={message.ok ? styles.ok : 'field-error'} role={message.ok ? 'status' : 'alert'}>
           {message.text}
         </p>
       )}
 
-      <button type="submit" className={styles.save} disabled={saving}>
+      <button type="submit" className={`btn btn-primary ${styles.save}`} disabled={saving}>
         {saving ? 'Сохраняем…' : 'Сохранить изменения'}
       </button>
     </form>

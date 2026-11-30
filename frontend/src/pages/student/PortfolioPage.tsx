@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { fetchMyAssignments, fetchStudentDashboard } from '../../api/student'
 import { useCurrentUser } from '../../app/userContext'
+import { LoadState } from '../../components/LoadState'
 import { PageHeader } from '../../components/PageHeader'
 import { StatusBadge } from '../../components/StatusBadge'
 import { pluralPoints } from '../../lib/format'
@@ -15,16 +16,7 @@ export function PortfolioPage() {
   const { user } = useCurrentUser()
   const state = useAsync(loadPortfolio)
 
-  if (state.status === 'loading') {
-    return <p className={styles.status}>Загружаем портфолио…</p>
-  }
-  if (state.status === 'error') {
-    return (
-      <p className={styles.status} role="alert">
-        Не удалось загрузить портфолио: {state.error.message}. Обновите страницу.
-      </p>
-    )
-  }
+  if (state.status !== 'success') return <LoadState state={state} what="портфолио" />
 
   const [assignments, dashboard] = state.data
   // В портфолио попадают только принятые наставником работы
@@ -42,13 +34,13 @@ export function PortfolioPage() {
       />
 
       {accepted.length === 0 ? (
-        <p className={styles.status}>Принятых работ пока нет — они появятся здесь после проверки наставником.</p>
+        <p className="muted">Принятых работ пока нет — они появятся здесь после проверки наставником.</p>
       ) : (
         <ul className={styles.grid}>
           {accepted.map((work) => {
             const score = work.my_submission?.score ?? 0
             return (
-              <li key={work.id} className={styles.card}>
+              <li key={work.id} className={`panel ${styles.card}`}>
                 <StatusBadge state={work.student_state} label="Принято наставником" />
                 <h2 className={styles.title}>{work.title}</h2>
                 <p className={styles.description}>{work.description}</p>
@@ -64,7 +56,7 @@ export function PortfolioPage() {
                     ))}
                   </ul>
                 )}
-                <Link to={`/tasks/${work.id}`} className={styles.open}>
+                <Link to={`/tasks/${work.id}`} className={`btn btn-outline ${styles.open}`}>
                   Открыть работу
                 </Link>
               </li>

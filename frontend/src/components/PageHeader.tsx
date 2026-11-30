@@ -24,11 +24,11 @@ export function PageHeader({ id, eyebrow, title, subtitle, action }: Props) {
       </div>
       {action &&
         ('to' in action ? (
-          <Link to={action.to} className={styles.action}>
+          <Link to={action.to} className={`btn btn-primary ${styles.action}`}>
             {action.label}
           </Link>
         ) : (
-          <button type="button" onClick={action.onClick} className={styles.action}>
+          <button type="button" onClick={action.onClick} className={`btn btn-primary ${styles.action}`}>
             {action.label}
           </button>
         ))}

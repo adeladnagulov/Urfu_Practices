@@ -1,30 +1,3 @@
-.status {
-  color: var(--muted);
-}
-
-/* ---------- Кнопка ---------- */
-
-.secondaryAction {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  height: 44px;
-  padding: 0 18px;
-  border: 1px solid var(--blue);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--blue);
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background-color 120ms ease;
-}
-
-.secondaryAction:hover {
-  background: var(--blue-soft);
-}
-
 /* ---------- Показатели ---------- */
 
 .stats {
@@ -82,14 +55,6 @@
   margin-bottom: 24px;
 }
 
-.panel {
-  padding: 26px 24px 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
 .panelHead {
   display: flex;
   align-items: baseline;
@@ -116,10 +81,6 @@
 .moreLink:hover {
   color: var(--blue-hover);
   text-decoration: underline;
-}
-
-.empty {
-  color: var(--muted);
 }
 
 /* ---------- Прогресс и сроки ---------- */
@@ -272,9 +233,5 @@
 
   .statValue {
     font-size: 24px;
-  }
-
-  .panel {
-    padding: 20px 16px;
   }
 }

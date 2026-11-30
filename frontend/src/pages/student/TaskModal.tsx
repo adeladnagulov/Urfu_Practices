@@ -112,7 +112,7 @@ function TaskBody({ task, studentName, onChanged }: { task: StudentAssignmentDet
                 </p>
               )}
               {a.file && (
-                <a href={a.file.download_url} download={a.file.original_name} className={styles.outlineBtn}>
+                <a href={a.file.download_url} download={a.file.original_name} className={`btn btn-outline ${styles.gap}`}>
                   Скачать {a.file.original_name}
                 </a>
               )}
@@ -179,7 +179,7 @@ function SubmitForm({ taskId, onSubmitted }: { taskId: string; onSubmitted: () =
       <input
         id="submit-link"
         type="url"
-        className={styles.input}
+        className={`field ${styles.input}`}
         placeholder="https://..."
         value={link}
         onChange={(e) => setLink(e.target.value)}
@@ -191,7 +191,7 @@ function SubmitForm({ taskId, onSubmitted }: { taskId: string; onSubmitted: () =
       <input
         id="submit-file"
         type="file"
-        className={`${styles.input} ${styles.file}`}
+        className={`field ${styles.input} ${styles.file}`}
         accept={ALLOWED_EXTENSIONS.map((ext) => `.${ext}`).join(',')}
         aria-describedby="submit-file-hint"
         onChange={(e) => setFile(e.target.files?.[0] ?? null)}
@@ -205,7 +205,7 @@ function SubmitForm({ taskId, onSubmitted }: { taskId: string; onSubmitted: () =
       </label>
       <textarea
         id="submit-comment"
-        className={styles.textarea}
+        className={`field ${styles.textarea}`}
         rows={4}
         maxLength={2000}
         value={comment}
@@ -213,11 +213,11 @@ function SubmitForm({ taskId, onSubmitted }: { taskId: string; onSubmitted: () =
       />
 
       {error && (
-        <p className={styles.error} role="alert">
+        <p className="field-error" role="alert">
           {error}
         </p>
       )}
-      <button type="submit" className={styles.primaryBtn} disabled={sending}>
+      <button type="submit" className={`btn btn-primary ${styles.gap}`} disabled={sending}>
         {sending ? 'Отправляем…' : 'Отправить на проверку'}
       </button>
     </form>
@@ -255,18 +255,18 @@ function CommentForm({ taskId, onAdded }: { taskId: string; onAdded: () => void 
       </label>
       <textarea
         id="new-comment"
-        className={styles.textarea}
+        className={`field ${styles.textarea}`}
         rows={4}
         maxLength={2000}
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
       {error && (
-        <p className={styles.error} role="alert">
+        <p className="field-error" role="alert">
           {error}
         </p>
       )}
-      <button type="submit" className={styles.outlineBtn} disabled={sending}>
+      <button type="submit" className={`btn btn-outline ${styles.gap}`} disabled={sending}>
         {sending ? 'Добавляем…' : 'Добавить комментарий'}
       </button>
     </form>

@@ -29,27 +29,8 @@
 }
 
 .action {
-  display: inline-flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  height: 44px;
   margin-bottom: 14px;
-  padding: 0 18px;
-  border-radius: var(--radius-sm);
-  background: var(--magenta);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-  border: 0;
-  cursor: pointer;
-  font-family: inherit;
-  transition: background-color 120ms ease;
-}
-
-.action:hover {
-  background: var(--magenta-hover);
 }
 
 @media (max-width: 640px) {

@@ -3,6 +3,7 @@ import { fetchMyAssignments, fetchStudentDashboard } from '../../api/student'
 import type { StudentAssignment, StudentDashboard } from '../../api/types'
 import { ArrowRightIcon } from '../../components/icons'
 import { useCurrentUser } from '../../app/userContext'
+import { LoadState } from '../../components/LoadState'
 import { PageHeader } from '../../components/PageHeader'
 import { nextToSubmit } from '../../components/status'
 import { TaskList } from '../../components/TaskList'
@@ -19,16 +20,7 @@ export function OverviewPage() {
   const { user } = useCurrentUser()
   const state = useAsync(loadOverview)
 
-  if (state.status === 'loading') {
-    return <p className={styles.status}>Загружаем обзор…</p>
-  }
-  if (state.status === 'error') {
-    return (
-      <p className={styles.status} role="alert">
-        Не удалось загрузить обзор: {state.error.message}. Обновите страницу.
-      </p>
-    )
-  }
+  if (state.status !== 'success') return <LoadState state={state} what="обзор" />
 
   const [dashboard, assignments] = state.data
   const firstName = user?.full_name.split(' ')[0]
@@ -60,7 +52,7 @@ export function OverviewPage() {
           </h2>
           <p className={styles.portfolioText}>Принятые работы появляются здесь автоматически.</p>
         </div>
-        <Link to="/portfolio" className={styles.secondaryAction}>
+        <Link to="/portfolio" className="btn btn-outline">
           Открыть портфолио
         </Link>
       </section>
@@ -91,7 +83,7 @@ function Stats({ dashboard }: { dashboard: StudentDashboard }) {
 
 function Assignments({ items }: { items: StudentAssignment[] }) {
   return (
-    <section className={`${styles.panel} ${styles.assignments}`} aria-labelledby="assignments-title">
+    <section className="panel" aria-labelledby="assignments-title">
       <header className={styles.panelHead}>
         <h2 id="assignments-title" className={styles.panelTitle}>
           Мои задания
@@ -102,7 +94,7 @@ function Assignments({ items }: { items: StudentAssignment[] }) {
       </header>
 
       {items.length === 0 ? (
-        <p className={styles.empty}>Заданий пока нет — куратор опубликует их здесь.</p>
+        <p className="muted">Заданий пока нет — куратор опубликует их здесь.</p>
       ) : (
         <TaskList items={items} />
       )}
@@ -115,7 +107,7 @@ function Progress({ dashboard }: { dashboard: StudentDashboard }) {
   const percent = total === 0 ? 0 : Math.round((graded / total) * 100)
 
   return (
-    <section className={styles.panel} aria-labelledby="progress-title">
+    <section className="panel" aria-labelledby="progress-title">
       <header className={styles.panelHead}>
         <h2 id="progress-title" className={styles.panelTitle}>
           Прогресс практики

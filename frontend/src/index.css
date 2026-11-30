@@ -88,3 +88,106 @@ button {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Общие классы: кнопки, панель, поля формы ---------- */
+
+.muted {
+  color: var(--muted);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 120ms ease;
+}
+
+.btn-primary {
+  border-color: var(--magenta);
+  background: var(--magenta);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--magenta-hover);
+}
+
+.btn-outline {
+  border-color: var(--blue);
+  background: var(--surface);
+  color: var(--blue);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: var(--blue-soft);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.panel {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.field {
+  width: 100%;
+  border: 1px solid var(--slate);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+input.field {
+  height: 42px;
+  padding: 0 12px;
+}
+
+textarea.field {
+  min-height: 100px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.field:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.field[aria-invalid='true'] {
+  border-color: var(--magenta);
+}
+
+.field-error {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--magenta);
+}
+
+@media (max-width: 640px) {
+  .panel {
+    padding: 16px;
+  }
+}
+
+@media print {
+  .panel {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}

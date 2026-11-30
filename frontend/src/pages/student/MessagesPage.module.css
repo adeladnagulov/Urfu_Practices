@@ -1,20 +1,8 @@
-.status {
-  color: var(--muted);
-}
-
 .layout {
   display: grid;
   grid-template-columns: 234px minmax(0, 1fr);
   gap: 22px;
   align-items: stretch;
-}
-
-.contacts,
-.chat {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow);
 }
 
 .contacts {
@@ -73,7 +61,6 @@
 .chat {
   display: flex;
   flex-direction: column;
-  padding: 24px;
 }
 
 .chatTitle {
@@ -140,51 +127,11 @@
 }
 
 .textarea {
-  width: 100%;
-  min-height: 100px;
   margin-top: 8px;
-  padding: 12px;
-  border: 1px solid var(--slate);
-  border-radius: 0;
-  color: var(--ink);
-  font: inherit;
-  font-size: 14px;
-  resize: vertical;
-}
-
-.textarea:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 1px;
-}
-
-.error {
-  margin-top: 10px;
-  font-size: 13px;
-  color: var(--magenta);
 }
 
 .send {
-  height: 44px;
   margin-top: 16px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--magenta);
-  color: #fff;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 120ms ease;
-}
-
-.send:hover:not(:disabled) {
-  background: var(--magenta-hover);
-}
-
-.send:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 
 @media (max-width: 900px) {
@@ -194,11 +141,5 @@
 
   .contacts {
     padding: 12px;
-  }
-}
-
-@media (max-width: 640px) {
-  .chat {
-    padding: 16px;
   }
 }

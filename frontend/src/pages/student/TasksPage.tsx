@@ -1,6 +1,7 @@
 import { Outlet, useSearchParams } from 'react-router'
 import { fetchMyAssignments, fetchStudentDashboard } from '../../api/student'
 import { useCurrentUser } from '../../app/userContext'
+import { LoadState } from '../../components/LoadState'
 import { PageHeader } from '../../components/PageHeader'
 import { TaskList } from '../../components/TaskList'
 import { filterByStatus, nextToSubmit, statusFilters } from '../../components/status'
@@ -23,20 +24,10 @@ export function TasksPage() {
   const [params, setParams] = useSearchParams()
   const status = params.get('status')
 
-  if (state.status === 'loading') {
+  if (state.status !== 'success') {
     return (
       <>
-        <p className={styles.status}>Загружаем задания…</p>
-        {modal}
-      </>
-    )
-  }
-  if (state.status === 'error') {
-    return (
-      <>
-        <p className={styles.status} role="alert">
-          Не удалось загрузить задания: {state.error.message}. Обновите страницу.
-        </p>
+        <LoadState state={state} what="задания" />
         {modal}
       </>
     )
@@ -57,7 +48,7 @@ export function TasksPage() {
         action={toSubmit && { to: `/tasks/${toSubmit.id}`, label: 'Загрузить результат' }}
       />
 
-      <section className={styles.panel} aria-label="Список заданий">
+      <section className="panel" aria-label="Список заданий">
         <label className={styles.filter}>
           <span>Статус</span>
           <select
@@ -75,7 +66,7 @@ export function TasksPage() {
         </label>
 
         {visible.length === 0 ? (
-          <p className={styles.empty}>
+          <p className={`muted ${styles.empty}`}>
             {assignments.length === 0 ? 'Заданий пока нет — наставник опубликует их здесь.' : 'Нет заданий с таким статусом.'}
           </p>
         ) : (

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 import { fetchConversations, fetchMessages, fetchStudentDashboard, sendMessage } from '../../api/student'
 import type { ChatUser, Message } from '../../api/types'
 import { useCurrentUser } from '../../app/userContext'
+import { LoadState } from '../../components/LoadState'
 import { PageHeader } from '../../components/PageHeader'
 import { formatDateTime } from '../../lib/format'
 import { useAsync } from '../../lib/useAsync'
@@ -17,16 +18,7 @@ export function MessagesPage() {
   // Выбранный собеседник живёт в адресе (?with=<id>), чтобы ссылкой можно было открыть нужный диалог
   const [params, setParams] = useSearchParams()
 
-  if (state.status === 'loading') {
-    return <p className={styles.status}>Загружаем сообщения…</p>
-  }
-  if (state.status === 'error') {
-    return (
-      <p className={styles.status} role="alert">
-        Не удалось загрузить сообщения: {state.error.message}. Обновите страницу.
-      </p>
-    )
-  }
+  if (state.status !== 'success') return <LoadState state={state} what="сообщения" />
 
   const [conversations, dashboard] = state.data
   const selected = conversations.find((c) => c.user.id === params.get('with'))?.user ?? conversations[0]?.user
@@ -41,10 +33,10 @@ export function MessagesPage() {
       />
 
       {!selected ? (
-        <p className={styles.status}>Собеседников пока нет — они появятся, когда вас добавят в практику.</p>
+        <p className="muted">Собеседников пока нет — они появятся, когда вас добавят в практику.</p>
       ) : (
         <div className={styles.layout}>
-          <nav className={styles.contacts} aria-label="Собеседники">
+          <nav className={`panel ${styles.contacts}`} aria-label="Собеседники">
             <ul>
               {conversations.map(({ user }) => (
                 <li key={user.id}>
@@ -104,21 +96,21 @@ function Chat({ peer }: { peer: ChatUser }) {
   }
 
   return (
-    <section className={styles.chat} aria-labelledby="chat-title">
+    <section className={`panel ${styles.chat}`} aria-labelledby="chat-title">
       <h2 id="chat-title" className={styles.chatTitle}>
         {peer.full_name}
       </h2>
 
       <div className={styles.messages} aria-live="polite">
-        {messages.status === 'loading' && <p className={styles.status}>Загружаем переписку…</p>}
+        {messages.status === 'loading' && <p className="muted">Загружаем переписку…</p>}
         {messages.status === 'error' && (
-          <p className={styles.status} role="alert">
+          <p className="muted" role="alert">
             Не удалось загрузить переписку: {messages.error.message}.
           </p>
         )}
         {messages.status === 'success' &&
           (count === 0 ? (
-            <p className={styles.status}>Начните переписку.</p>
+            <p className="muted">Начните переписку.</p>
           ) : (
             <ol ref={listRef} className={styles.list}>
               {[...messages.data, ...sent].map((m) => {
@@ -143,7 +135,7 @@ function Chat({ peer }: { peer: ChatUser }) {
         </label>
         <textarea
           id="message-text"
-          className={styles.textarea}
+          className={`field ${styles.textarea}`}
           placeholder="Напишите сообщение"
           rows={4}
           maxLength={4000}
@@ -154,11 +146,11 @@ function Chat({ peer }: { peer: ChatUser }) {
           }}
         />
         {error && (
-          <p className={styles.error} role="alert">
+          <p className="field-error" role="alert">
             Не удалось отправить: {error}. Попробуйте ещё раз.
           </p>
         )}
-        <button type="submit" className={styles.send} disabled={!draft.trim() || sending}>
+        <button type="submit" className={`btn btn-primary ${styles.send}`} disabled={!draft.trim() || sending}>
           {sending ? 'Отправляем…' : 'Отправить'}
         </button>
       </form>
