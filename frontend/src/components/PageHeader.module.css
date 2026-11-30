@@ -42,6 +42,9 @@
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
   transition: background-color 120ms ease;
 }
 
