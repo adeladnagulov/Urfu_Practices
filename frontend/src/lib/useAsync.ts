@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 type AsyncState<T> =
   | { status: 'loading'; data?: undefined; error?: undefined }
@@ -6,11 +6,13 @@ type AsyncState<T> =
   | { status: 'error'; data?: undefined; error: Error }
 
 /**
- * Загружает данные один раз при монтировании компонента.
- * `load` должна быть стабильной (функция модуля), иначе запрос не повторится.
+ * Загружает данные при монтировании компонента; `reload()` перечитывает их,
+ * не сбрасывая уже показанные данные в «загрузку».
+ * `load` должна быть стабильной (функция модуля или useCallback), иначе запрос не повторится.
  */
-export function useAsync<T>(load: () => Promise<T>): AsyncState<T> {
+export function useAsync<T>(load: () => Promise<T>): AsyncState<T> & { reload: () => void } {
   const [state, setState] = useState<AsyncState<T>>({ status: 'loading' })
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -27,7 +29,8 @@ export function useAsync<T>(load: () => Promise<T>): AsyncState<T> {
     return () => {
       cancelled = true
     }
-  }, [load])
+  }, [load, attempt])
 
-  return state
+  const reload = useCallback(() => setAttempt((n) => n + 1), [])
+  return { ...state, reload }
 }
