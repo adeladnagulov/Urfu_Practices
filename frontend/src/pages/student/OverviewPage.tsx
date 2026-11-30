@@ -2,9 +2,9 @@ import { Link, useOutletContext } from 'react-router'
 import { fetchMyAssignments, fetchStudentDashboard } from '../../api/student'
 import type { CurrentUser, StudentAssignment, StudentDashboard } from '../../api/types'
 import { ArrowRightIcon } from '../../components/icons'
-import { StatusBadge } from '../../components/StatusBadge'
-import { studentStateView } from '../../components/status'
-import { dayAndMonth, formatDate, formatPeriod, pluralPoints } from '../../lib/format'
+import { PageHeader } from '../../components/PageHeader'
+import { TaskList } from '../../components/TaskList'
+import { dayAndMonth, formatDate, formatPeriod } from '../../lib/format'
 import { useAsync } from '../../lib/useAsync'
 import styles from './OverviewPage.module.css'
 
@@ -34,21 +34,13 @@ export function OverviewPage() {
 
   return (
     <>
-      <section className={styles.hero} aria-labelledby="overview-title">
-        <div>
-          <p className={styles.eyebrow}>Студент · {groupName}</p>
-          <h1 id="overview-title" className={styles.title}>
-            {firstName ? `Добрый день, ${firstName}` : 'Добрый день'}
-          </h1>
-          <p className={styles.subtitle}>
-            Учебная практика · {formatPeriod(dashboard.group.start_date, dashboard.group.end_date)} · {groupName}
-          </p>
-        </div>
-        {/* Форма сдачи появится на странице заданий */}
-        <Link to="/tasks" className={styles.primaryAction}>
-          Загрузить результат
-        </Link>
-      </section>
+      <PageHeader
+        id="overview-title"
+        eyebrow={`Студент · ${groupName}`}
+        title={firstName ? `Добрый день, ${firstName}` : 'Добрый день'}
+        subtitle={`Учебная практика · ${formatPeriod(dashboard.group.start_date, dashboard.group.end_date)} · ${groupName}`}
+        action={{ to: '/tasks', label: 'Загрузить результат' }}
+      />
 
       <Stats dashboard={dashboard} />
 
@@ -108,24 +100,7 @@ function Assignments({ items }: { items: StudentAssignment[] }) {
       {items.length === 0 ? (
         <p className={styles.empty}>Заданий пока нет — куратор опубликует их здесь.</p>
       ) : (
-        <ul className={styles.taskList}>
-          {items.map((task) => {
-            const score = task.my_submission?.score
-            return (
-              <li key={task.id} className={`${styles.task} ${styles[studentStateView[task.student_state].tone]}`}>
-                <div className={styles.taskBody}>
-                  <h3 className={styles.taskTitle}>
-                    <Link to={`/tasks/${task.id}`}>{task.title}</Link>
-                  </h3>
-                  <p className={styles.taskMeta}>
-                    До {formatDate(task.deadline)} · {score ?? '—'} / {task.max_score} {pluralPoints(task.max_score)}
-                  </p>
-                </div>
-                <StatusBadge state={task.student_state} />
-              </li>
-            )
-          })}
-        </ul>
+        <TaskList items={items} />
       )}
     </section>
   )

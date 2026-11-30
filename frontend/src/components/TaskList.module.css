@@ -1,0 +1,68 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+}
+
+.task + .task {
+  border-top: 1px solid var(--line);
+}
+
+.body {
+  min-width: 0;
+  padding-left: 13px;
+  border-left: 3px solid var(--task-accent, var(--line));
+}
+
+.progress {
+  --task-accent: var(--blue);
+}
+
+.review {
+  --task-accent: var(--amber-line);
+}
+
+.done {
+  --task-accent: var(--green);
+}
+
+.revision {
+  --task-accent: var(--slate);
+}
+
+.overdue {
+  --task-accent: var(--magenta);
+}
+
+.title {
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.title a:hover {
+  color: var(--blue);
+}
+
+.meta {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .task {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
