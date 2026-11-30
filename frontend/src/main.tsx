@@ -4,6 +4,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router'
 import { AppLayout } from './app/AppLayout'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { GradesPage } from './pages/student/GradesPage'
+import { MessagesPage } from './pages/student/MessagesPage'
 import { OverviewPage } from './pages/student/OverviewPage'
 import { PortfolioPage } from './pages/student/PortfolioPage'
 import { TasksPage } from './pages/student/TasksPage'
@@ -19,7 +20,7 @@ const router = createBrowserRouter([
       { path: 'tasks/:id', element: <PlaceholderPage title="Задание" /> },
       { path: 'grades', element: <GradesPage /> },
       { path: 'portfolio', element: <PortfolioPage /> },
-      { path: 'messages', element: <PlaceholderPage title="Сообщения" /> },
+      { path: 'messages', element: <MessagesPage /> },
       { path: 'profile', element: <PlaceholderPage title="Профиль" /> },
       { path: '*', element: <PlaceholderPage title="Страница не найдена" /> },
     ],

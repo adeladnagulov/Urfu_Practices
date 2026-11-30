@@ -1,5 +1,5 @@
 // Заглушки вместо бэкенда. Данные повторяют макет «Обзор» студента.
-import type { CurrentUser, StudentAssignment, StudentDashboard } from './types'
+import type { ChatUser, CurrentUser, Message, StudentAssignment, StudentDashboard } from './types'
 
 export const mockCurrentUser: CurrentUser = {
   id: '550e8400-e29b-41d4-a716-446655440000',
@@ -73,4 +73,22 @@ export const mockStudentDashboard: StudentDashboard = {
     assignment: { id: a.id, title: a.title, type: a.type, deadline: a.deadline, max_score: a.max_score },
     student_state: a.student_state,
   })),
+}
+
+const curator: ChatUser = { id: 'u-curator', full_name: 'Анна Петрова', role: 'CURATOR', position: 'Наставник · Контур' }
+const methodist: ChatUser = { id: 'u-admin', full_name: 'Елена Смирнова', role: 'ADMIN', position: 'Методист · УрФУ' }
+
+export const mockChatUsers: ChatUser[] = [curator, methodist]
+
+/** Переписка по id собеседника; отправленные сообщения дописываются сюда же. */
+export const mockMessages: Record<string, Message[]> = {
+  [curator.id]: [
+    {
+      id: 'm1',
+      author_id: curator.id,
+      text: 'Алексей, отчёт получила. Обратную связь оставлю в задании.',
+      created_at: '2026-06-15T06:00:00Z',
+    },
+  ],
+  [methodist.id]: [],
 }

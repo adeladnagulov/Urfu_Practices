@@ -10,6 +10,18 @@ export function formatDate(iso: string): string {
   }).format(new Date(iso))
 }
 
+/** 15.06.2026, 11:00 */
+export function formatDateTime(iso: string): string {
+  return new Intl.DateTimeFormat('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: TZ,
+  }).format(new Date(iso))
+}
+
 /** День и месяц для плашки срока: { day: '18', month: 'июнь' } */
 export function dayAndMonth(iso: string): { day: string; month: string } {
   const date = new Date(iso)

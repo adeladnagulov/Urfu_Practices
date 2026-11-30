@@ -68,3 +68,25 @@ export interface StudentAssignment extends AssignmentShort {
     score: number | null
   } | null
 }
+
+export interface ChatUser {
+  id: string
+  full_name: string
+  role: 'STUDENT' | 'CURATOR' | 'ADMIN'
+  /** Подпись под именем: «Наставник · Контур» */
+  position: string
+}
+
+export interface Message {
+  id: string
+  author_id: string
+  text: string
+  created_at: string
+}
+
+/** Элемент GET /api/v1/conversations (по образцу раздела 10.6 контракта) */
+export interface Conversation {
+  user: ChatUser
+  last_message: Message | null
+  unread_count: number
+}
