@@ -7,7 +7,7 @@ import {
   mockComments,
   mockCurrentUser,
   mockMessages,
-  mockStudentDashboard,
+  buildMockDashboard,
 } from './mock'
 import type {
   Conversation,
@@ -20,8 +20,11 @@ import type {
   TaskComment,
 } from './types'
 
-const delay = <T,>(data: T, ms = 300) =>
-  new Promise<T>((resolve) => setTimeout(() => resolve(structuredClone(data)), ms))
+// Копия снимается в момент запроса, как у настоящего сервера: изменения после запроса в ответ не попадают
+const delay = <T,>(data: T, ms = 300) => {
+  const snapshot = structuredClone(data)
+  return new Promise<T>((resolve) => setTimeout(() => resolve(snapshot), ms))
+}
 
 /** GET /api/v1/auth/me */
 export function fetchCurrentUser(): Promise<CurrentUser> {
@@ -37,7 +40,7 @@ export function updateProfile(changes: Pick<CurrentUser, 'full_name' | 'position
 
 /** GET /api/v1/dashboard */
 export function fetchStudentDashboard(): Promise<StudentDashboard> {
-  return delay(mockStudentDashboard)
+  return delay(buildMockDashboard())
 }
 
 /** GET /api/v1/assignments?sort=deadline&page_size={limit}; без limit — все задания */

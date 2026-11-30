@@ -3,7 +3,7 @@ import { fetchMyAssignments, fetchStudentDashboard } from '../../api/student'
 import { useCurrentUser } from '../../app/userContext'
 import { PageHeader } from '../../components/PageHeader'
 import { TaskList } from '../../components/TaskList'
-import { filterByStatus, statusFilters } from '../../components/status'
+import { filterByStatus, nextToSubmit, statusFilters } from '../../components/status'
 import { useAsync } from '../../lib/useAsync'
 import styles from './TasksPage.module.css'
 import type { TaskOutletContext } from './TaskModal'
@@ -45,7 +45,7 @@ export function TasksPage() {
   const [assignments, dashboard] = state.data
   const visible = filterByStatus(assignments, status)
   // Кнопка ведёт к ближайшему заданию, которое ещё можно сдать
-  const toSubmit = assignments.find((a) => a.student_state === 'not_submitted' || a.student_state === 'revision_required')
+  const toSubmit = nextToSubmit(assignments)
 
   return (
     <>

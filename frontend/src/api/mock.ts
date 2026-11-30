@@ -65,16 +65,28 @@ export const mockAssignments: StudentAssignment[] = [
   },
 ]
 
-export const mockStudentDashboard: StudentDashboard = {
-  role: 'STUDENT',
-  group,
-  counters: { to_submit: 1, overdue: 0, on_review: 1, graded: 1, revision_required: 0, total: 3 },
-  total_score: 12,
-  total_max_score: 37,
-  upcoming_deadlines: mockAssignments.map((a) => ({
-    assignment: { id: a.id, title: a.title, type: a.type, deadline: a.deadline, max_score: a.max_score },
-    student_state: a.student_state,
-  })),
+/** Дашборд считается из заданий, чтобы после сдачи работы счётчики на «Обзоре» менялись */
+export function buildMockDashboard(): StudentDashboard {
+  const count = (...states: StudentAssignment['student_state'][]) =>
+    mockAssignments.filter((a) => states.includes(a.student_state)).length
+  return {
+    role: 'STUDENT',
+    group,
+    counters: {
+      to_submit: count('not_submitted'),
+      overdue: count('overdue'),
+      on_review: count('submitted', 'under_review'),
+      graded: count('graded'),
+      revision_required: count('revision_required'),
+      total: mockAssignments.length,
+    },
+    total_score: mockAssignments.reduce((sum, a) => sum + (a.my_submission?.score ?? 0), 0),
+    total_max_score: mockAssignments.reduce((sum, a) => sum + a.max_score, 0),
+    upcoming_deadlines: mockAssignments.map((a) => ({
+      assignment: { id: a.id, title: a.title, type: a.type, deadline: a.deadline, max_score: a.max_score },
+      student_state: a.student_state,
+    })),
+  }
 }
 
 const curator: ChatUser = { id: 'u-curator', full_name: 'Анна Петрова', role: 'CURATOR', position: 'Наставник · Контур' }

@@ -26,3 +26,8 @@ export function filterByStatus<T extends { student_state: StudentState }>(items:
   const filter = statusFilters.find((f) => f.value === value)
   return filter ? items.filter((item) => filter.states.includes(item.student_state)) : items
 }
+
+/** Ближайшее задание, которое можно сдать, — для кнопки «Загрузить результат» (список отсортирован по сроку) */
+export function nextToSubmit<T extends { id: string; student_state: StudentState }>(items: T[]): T | undefined {
+  return items.find((a) => a.student_state === 'not_submitted' || a.student_state === 'revision_required')
+}

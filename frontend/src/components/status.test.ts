@@ -1,6 +1,6 @@
 // Запуск: npm test
 import assert from 'node:assert/strict'
-import { filterByStatus } from './status.ts'
+import { filterByStatus, nextToSubmit } from './status.ts'
 import type { StudentState } from '../api/types'
 
 const items = (['not_submitted', 'submitted', 'under_review', 'graded', 'overdue'] as StudentState[]).map(
@@ -14,3 +14,11 @@ assert.equal(ids('review'), '1,2', '«На проверке» — submitted и u
 assert.equal(ids('progress'), '0')
 assert.equal(ids('done'), '3')
 assert.equal(ids('revision'), '')
+
+assert.equal(nextToSubmit(items)?.id, '0', 'первое несданное по порядку срока')
+assert.equal(nextToSubmit(items.filter((x) => x.student_state === 'graded')), undefined, 'сдавать нечего')
+assert.equal(
+  nextToSubmit([{ id: 'r', student_state: 'revision_required' as StudentState }])?.id,
+  'r',
+  'возвращённое на доработку тоже можно сдать',
+)

@@ -1,4 +1,4 @@
-import { useCallback, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { fetchConversations, fetchMessages, fetchStudentDashboard, sendMessage } from '../../api/student'
 import type { ChatUser, Message } from '../../api/types'
@@ -75,6 +75,12 @@ function Chat({ peer }: { peer: ChatUser }) {
   const messages = useAsync(load)
   // Отправленные в этом диалоге сообщения дописываются к загруженным без повторного запроса
   const [sent, setSent] = useState<Message[]>([])
+  const listRef = useRef<HTMLOListElement>(null)
+  const count = (messages.data?.length ?? 0) + sent.length
+  // Новые сообщения внизу: после загрузки и отправки прокручиваем к последнему
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight })
+  }, [count])
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -111,10 +117,10 @@ function Chat({ peer }: { peer: ChatUser }) {
           </p>
         )}
         {messages.status === 'success' &&
-          (messages.data.length + sent.length === 0 ? (
+          (count === 0 ? (
             <p className={styles.status}>Начните переписку.</p>
           ) : (
-            <ol className={styles.list}>
+            <ol ref={listRef} className={styles.list}>
               {[...messages.data, ...sent].map((m) => {
                 const mine = m.author_id === me?.id
                 return (

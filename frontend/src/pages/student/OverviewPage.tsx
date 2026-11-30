@@ -4,13 +4,14 @@ import type { StudentAssignment, StudentDashboard } from '../../api/types'
 import { ArrowRightIcon } from '../../components/icons'
 import { useCurrentUser } from '../../app/userContext'
 import { PageHeader } from '../../components/PageHeader'
+import { nextToSubmit } from '../../components/status'
 import { TaskList } from '../../components/TaskList'
 import { dayAndMonth, formatDate, formatPeriod } from '../../lib/format'
 import { useAsync } from '../../lib/useAsync'
 import styles from './OverviewPage.module.css'
 
 function loadOverview() {
-  return Promise.all([fetchStudentDashboard(), fetchMyAssignments(3)])
+  return Promise.all([fetchStudentDashboard(), fetchMyAssignments()])
 }
 
 export function OverviewPage() {
@@ -32,6 +33,8 @@ export function OverviewPage() {
   const [dashboard, assignments] = state.data
   const firstName = user?.full_name.split(' ')[0]
   const groupName = dashboard.group.name
+  // Как на «Заданиях»: кнопка сразу открывает форму сдачи ближайшего задания
+  const toSubmit = nextToSubmit(assignments)
 
   return (
     <>
@@ -40,13 +43,13 @@ export function OverviewPage() {
         eyebrow={`Студент · ${groupName}`}
         title={firstName ? `Добрый день, ${firstName}` : 'Добрый день'}
         subtitle={`Учебная практика · ${formatPeriod(dashboard.group.start_date, dashboard.group.end_date)} · ${groupName}`}
-        action={{ to: '/tasks', label: 'Загрузить результат' }}
+        action={{ to: toSubmit ? `/tasks/${toSubmit.id}` : '/tasks', label: 'Загрузить результат' }}
       />
 
       <Stats dashboard={dashboard} />
 
       <div className={styles.columns}>
-        <Assignments items={assignments} />
+        <Assignments items={assignments.slice(0, 3)} />
         <Progress dashboard={dashboard} />
       </div>
 

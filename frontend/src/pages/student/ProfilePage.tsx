@@ -42,8 +42,8 @@ function ProfileForm({ user, onSaved }: { user: CurrentUser; onSaved: (user: Cur
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (!fullName.trim()) {
-      setMessage({ ok: false, text: 'Укажите имя и фамилию.' })
+    if (!fullName.trim() || !position.trim()) {
+      setMessage({ ok: false, text: !fullName.trim() ? 'Укажите имя и фамилию.' : 'Укажите подпись профиля.' })
       return
     }
     setSaving(true)
@@ -86,6 +86,8 @@ function ProfileForm({ user, onSaved }: { user: CurrentUser; onSaved: (user: Cur
         id="profile-position"
         className={styles.input}
         maxLength={100}
+        required
+        aria-invalid={message?.ok === false && !position.trim() ? true : undefined}
         value={position}
         onChange={(e) => setPosition(e.target.value)}
       />
