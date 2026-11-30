@@ -1,5 +1,5 @@
 -- +goose Up
--- MVP, 10.11.2026: 4 tables, 45 columns, 8 foreign keys.
+-- MVP: 4 tables, 45 columns, 8 foreign keys.
 -- The application checks user roles, workflow transitions, file contents,
 -- and the score against the assignment maximum.
 
@@ -105,11 +105,12 @@ CREATE TABLE submissions (
     file_data bytea NOT NULL,
     mime_type text NOT NULL,
     size_bytes bigint NOT NULL,
-    uploaded_at timestamptz NOT NULL,
+    uploaded_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
     curator_id uuid,
     score integer,
     feedback text,
     decision text,
+    -- Set via now() when recording a review decision.
     graded_at timestamptz,
     published_at timestamptz,
 
@@ -188,11 +189,11 @@ BEGIN
         END IF;
 
         IF ROW(NEW.submitted_at, NEW.uploaded_at, NEW.original_name,
-               NEW.mime_type, NEW.size_bytes, NEW.file_data)
+               NEW.mime_type, NEW.size_bytes)
            IS DISTINCT FROM
            ROW(OLD.submitted_at, OLD.uploaded_at, OLD.original_name,
-               OLD.mime_type, OLD.size_bytes, OLD.file_data) THEN
-            RAISE EXCEPTION 'Submitted file and its metadata cannot change'
+               OLD.mime_type, OLD.size_bytes) THEN
+            RAISE EXCEPTION 'Submitted file metadata cannot change'
                 USING ERRCODE = '23514';
         END IF;
 
@@ -256,6 +257,26 @@ CREATE TRIGGER submissions_enforce_attempt
 BEFORE INSERT OR UPDATE ON submissions
 FOR EACH ROW EXECUTE FUNCTION enforce_submission_attempt();
 
+-- Compare file bytes only when an UPDATE targets file_data.
+-- +goose StatementBegin
+CREATE FUNCTION guard_submission_file_data()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NEW.file_data IS DISTINCT FROM OLD.file_data THEN
+        RAISE EXCEPTION 'Submitted file data cannot change'
+            USING ERRCODE = '23514';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+-- +goose StatementEnd
+
+CREATE TRIGGER submissions_guard_file_data
+BEFORE UPDATE OF file_data ON submissions
+FOR EACH ROW EXECUTE FUNCTION guard_submission_file_data();
+
 CREATE INDEX users_group_idx ON users (group_id);
 CREATE INDEX groups_curator_idx ON groups (curator_id);
 CREATE INDEX assignments_curator_idx ON assignments (curator_id);
@@ -269,6 +290,7 @@ CREATE INDEX submissions_curator_status_idx ON submissions (curator_id, status);
 -- +goose Down
 
 DROP TABLE IF EXISTS submissions;
+DROP FUNCTION IF EXISTS guard_submission_file_data();
 DROP FUNCTION IF EXISTS enforce_submission_attempt();
 DROP TABLE IF EXISTS assignments;
 ALTER TABLE IF EXISTS users DROP CONSTRAINT IF EXISTS users_group_fk;
