@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { AppLayout } from './app/AppLayout'
-import { PlaceholderPage } from './pages/PlaceholderPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 import { GradesPage } from './pages/student/GradesPage'
 import { MessagesPage } from './pages/student/MessagesPage'
 import { OverviewPage } from './pages/student/OverviewPage'
@@ -23,7 +23,7 @@ const router = createBrowserRouter([
       { path: 'portfolio', element: <PortfolioPage /> },
       { path: 'messages', element: <MessagesPage /> },
       { path: 'profile', element: <ProfilePage /> },
-      { path: '*', element: <PlaceholderPage title="Страница не найдена" /> },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ])

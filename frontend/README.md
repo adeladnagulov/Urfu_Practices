@@ -9,6 +9,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # проверка типов и сборка в dist/
 npm run lint
+npm test         # юнит-тесты (node --test, файлы *.test.ts)
 ```
 
 ## Структура
@@ -17,9 +18,11 @@ npm run lint
 src/
   api/          типы по docs/API_CONTRACTS.md, заглушки (mock.ts) и функции запросов (student.ts)
   app/          каркас кабинета: шапка, боковое меню, верхняя панель
-  components/   общие компоненты: логотип, иконки, бейдж статуса
-  lib/          форматирование дат и баллов, хук загрузки данных
-  pages/        страницы; student/OverviewPage — «Обзор» студента
+  components/   общие компоненты: шапка страницы, список заданий, бейдж статуса, логотип, иконки
+  lib/          форматирование, CSV, проверка сдачи, хук загрузки данных
+  pages/student/  кабинет студента: Overview, Tasks (+ TaskModal — карточка задания), Grades,
+                Portfolio, Messages, Profile
+  index.css     цвета, базовые стили и общие классы: .btn, .panel, .field
 ```
 
 ## Данные
