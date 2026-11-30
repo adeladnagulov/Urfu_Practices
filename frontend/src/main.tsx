@@ -4,6 +4,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router'
 import { AppLayout } from './app/AppLayout'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { OverviewPage } from './pages/student/OverviewPage'
+import { TasksPage } from './pages/student/TasksPage'
 import './index.css'
 
 const router = createBrowserRouter([
@@ -12,7 +13,8 @@ const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { index: true, element: <OverviewPage /> },
-      { path: 'tasks/*', element: <PlaceholderPage title="Задания" /> },
+      { path: 'tasks', element: <TasksPage /> },
+      { path: 'tasks/:id', element: <PlaceholderPage title="Задание" /> },
       { path: 'grades', element: <PlaceholderPage title="Оценки" /> },
       { path: 'portfolio', element: <PlaceholderPage title="Портфолио" /> },
       { path: 'messages', element: <PlaceholderPage title="Сообщения" /> },

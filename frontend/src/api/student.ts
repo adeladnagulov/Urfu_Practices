@@ -16,7 +16,7 @@ export function fetchStudentDashboard(): Promise<StudentDashboard> {
   return delay(mockStudentDashboard)
 }
 
-/** GET /api/v1/assignments?sort=deadline&page_size={limit} */
-export function fetchMyAssignments(limit = 3): Promise<StudentAssignment[]> {
+/** GET /api/v1/assignments?sort=deadline&page_size={limit}; без limit — все задания */
+export function fetchMyAssignments(limit?: number): Promise<StudentAssignment[]> {
   return delay(mockAssignments.slice(0, limit))
 }
