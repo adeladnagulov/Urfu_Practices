@@ -1,10 +1,12 @@
-import { useSearchParams } from 'react-router'
+import { Outlet, useSearchParams } from 'react-router'
 import { fetchMyAssignments, fetchStudentDashboard } from '../../api/student'
+import { useCurrentUser } from '../../app/userContext'
 import { PageHeader } from '../../components/PageHeader'
 import { TaskList } from '../../components/TaskList'
 import { filterByStatus, statusFilters } from '../../components/status'
 import { useAsync } from '../../lib/useAsync'
 import styles from './TasksPage.module.css'
+import type { TaskOutletContext } from './TaskModal'
 
 // shortcut: группа берётся из дашборда; когда /auth/me начнёт отдавать группу, второй запрос не понадобится
 function loadTasks() {
@@ -12,19 +14,31 @@ function loadTasks() {
 }
 
 export function TasksPage() {
+  const layout = useCurrentUser()
   const state = useAsync(loadTasks)
+  // Карточка задания (/tasks/:id) открывается поверх списка; после сдачи список перечитывается
+  const context: TaskOutletContext = { ...layout, onTaskChanged: state.reload }
+  const modal = <Outlet context={context} />
   // Фильтр живёт в адресе (?status=review), чтобы переживать обновление страницы и «назад»
   const [params, setParams] = useSearchParams()
   const status = params.get('status')
 
   if (state.status === 'loading') {
-    return <p className={styles.status}>Загружаем задания…</p>
+    return (
+      <>
+        <p className={styles.status}>Загружаем задания…</p>
+        {modal}
+      </>
+    )
   }
   if (state.status === 'error') {
     return (
-      <p className={styles.status} role="alert">
-        Не удалось загрузить задания: {state.error.message}. Обновите страницу.
-      </p>
+      <>
+        <p className={styles.status} role="alert">
+          Не удалось загрузить задания: {state.error.message}. Обновите страницу.
+        </p>
+        {modal}
+      </>
     )
   }
 
@@ -68,6 +82,7 @@ export function TasksPage() {
           <TaskList items={visible} />
         )}
       </section>
+      {modal}
     </>
   )
 }

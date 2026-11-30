@@ -1,7 +1,24 @@
 // Слой запросов. Пока возвращает заглушки; при подключении бэкенда
 // здесь появятся вызовы fetch к /api/v1/... с тем же типом результата.
-import { mockAssignments, mockChatUsers, mockCurrentUser, mockMessages, mockStudentDashboard } from './mock'
-import type { Conversation, CurrentUser, Message, StudentAssignment, StudentDashboard } from './types'
+import {
+  mockAssignments,
+  mockAttempts,
+  mockChatUsers,
+  mockComments,
+  mockCurrentUser,
+  mockMessages,
+  mockStudentDashboard,
+} from './mock'
+import type {
+  Conversation,
+  CurrentUser,
+  Message,
+  StudentAssignment,
+  StudentAssignmentDetail,
+  StudentDashboard,
+  SubmissionInput,
+  TaskComment,
+} from './types'
 
 const delay = <T,>(data: T, ms = 300) =>
   new Promise<T>((resolve) => setTimeout(() => resolve(structuredClone(data)), ms))
@@ -52,4 +69,49 @@ export function sendMessage(userId: string, text: string): Promise<Message> {
   }
   ;(mockMessages[userId] ??= []).push(message)
   return delay(message)
+}
+
+function findAssignment(id: string): StudentAssignment {
+  const assignment = mockAssignments.find((a) => a.id === id)
+  if (!assignment) throw new Error('задание не найдено')
+  return assignment
+}
+
+/** GET /api/v1/assignments/{id} */
+export async function fetchAssignment(id: string): Promise<StudentAssignmentDetail> {
+  const assignment = findAssignment(id)
+  return delay({ ...assignment, attempts: mockAttempts[id] ?? [], comments: mockComments[id] ?? [] })
+}
+
+/** POST /api/v1/assignments/{id}/submissions — multipart: file, link, comment */
+export async function submitResult(id: string, input: SubmissionInput): Promise<void> {
+  const assignment = findAssignment(id)
+  const attempts = (mockAttempts[id] ??= [])
+  const submittedAt = new Date().toISOString()
+  attempts.push({
+    number: attempts.length + 1,
+    submitted_at: submittedAt,
+    link: input.link || null,
+    comment: input.comment || null,
+    // shortcut: файл живёт только в этой вкладке (blob-URL); при подключении бэкенда — multipart-загрузка
+    file: input.file
+      ? { original_name: input.file.name, size_bytes: input.file.size, download_url: URL.createObjectURL(input.file) }
+      : null,
+  })
+  assignment.student_state = 'submitted'
+  assignment.my_submission = { id: `s-${id}-${attempts.length}`, attempt_no: attempts.length, status: 'submitted', submitted_at: submittedAt, score: null }
+  await delay(null)
+}
+
+/** POST /api/v1/assignments/{id}/comments */
+export function addTaskComment(id: string, text: string): Promise<TaskComment> {
+  findAssignment(id)
+  const comment: TaskComment = {
+    id: crypto.randomUUID(),
+    author: { id: mockCurrentUser.id, full_name: mockCurrentUser.full_name },
+    text,
+    created_at: new Date().toISOString(),
+  }
+  ;(mockComments[id] ??= []).push(comment)
+  return delay(comment)
 }

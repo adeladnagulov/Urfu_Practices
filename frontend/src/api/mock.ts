@@ -1,5 +1,5 @@
 // Заглушки вместо бэкенда. Данные повторяют макет «Обзор» студента.
-import type { ChatUser, CurrentUser, Message, StudentAssignment, StudentDashboard } from './types'
+import type { Attempt, ChatUser, CurrentUser, Message, StudentAssignment, StudentDashboard, TaskComment } from './types'
 
 export const mockCurrentUser: CurrentUser = {
   id: '550e8400-e29b-41d4-a716-446655440000',
@@ -20,7 +20,8 @@ export const mockAssignments: StudentAssignment[] = [
   {
     id: 'a1',
     title: 'Прототип личного кабинета',
-    description: 'Сверстайте личный кабинет студента по макету: обзор, задания, оценки.',
+    description:
+      'Спроектируйте кабинет студента: задания, сроки сдачи, обратная связь и баллы. Приложите ссылку на прототип или файл с экранами.',
     tags: ['Вёрстка', 'React'],
     type: 'task',
     deadline: '2026-06-18T18:59:00Z',
@@ -92,4 +93,44 @@ export const mockMessages: Record<string, Message[]> = {
     },
   ],
   [methodist.id]: [],
+}
+
+// Демо-файл для «Скачать демо-артефакт»: создаётся в браузере, на сервер ничего не загружается
+const demoFile = (name: string, text: string) => ({
+  original_name: name,
+  size_bytes: text.length,
+  download_url: typeof URL.createObjectURL === 'function' ? URL.createObjectURL(new Blob([text])) : '#',
+})
+
+/** История сдачи по id задания */
+export const mockAttempts: Record<string, Attempt[]> = {
+  a2: [
+    {
+      number: 1,
+      submitted_at: '2026-06-15T05:42:00Z',
+      link: null,
+      comment: 'Отчёт по итогам двух недель.',
+      file: demoFile('Отчёт.txt', 'Отчёт о выполненной работе (демо)'),
+    },
+  ],
+  a3: [
+    {
+      number: 1,
+      submitted_at: '2026-06-14T04:00:00Z',
+      link: null,
+      comment: 'Инструкция по запуску готова.',
+      file: demoFile('deploy.txt', 'Инструкция по развёртыванию (демо)'),
+    },
+  ],
+}
+
+export const mockComments: Record<string, TaskComment[]> = {
+  a3: [
+    {
+      id: 'c1',
+      author: { id: curator.id, full_name: curator.full_name },
+      text: 'Инструкция понятная, все шаги воспроизводятся.',
+      created_at: '2026-06-14T07:00:00Z',
+    },
+  ],
 }

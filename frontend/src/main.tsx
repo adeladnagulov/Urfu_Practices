@@ -8,6 +8,7 @@ import { MessagesPage } from './pages/student/MessagesPage'
 import { OverviewPage } from './pages/student/OverviewPage'
 import { PortfolioPage } from './pages/student/PortfolioPage'
 import { ProfilePage } from './pages/student/ProfilePage'
+import { TaskModal } from './pages/student/TaskModal'
 import { TasksPage } from './pages/student/TasksPage'
 import './index.css'
 
@@ -17,8 +18,7 @@ const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { index: true, element: <OverviewPage /> },
-      { path: 'tasks', element: <TasksPage /> },
-      { path: 'tasks/:id', element: <PlaceholderPage title="Задание" /> },
+      { path: 'tasks', element: <TasksPage />, children: [{ path: ':id', element: <TaskModal /> }] },
       { path: 'grades', element: <GradesPage /> },
       { path: 'portfolio', element: <PortfolioPage /> },
       { path: 'messages', element: <MessagesPage /> },

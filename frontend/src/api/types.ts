@@ -92,3 +92,31 @@ export interface Conversation {
   last_message: Message | null
   unread_count: number
 }
+
+/** Попытка сдачи. В контракте — сдача с файлом (раздел 7); `link` и `comment` — из макета, в контракт ещё не внесены */
+export interface Attempt {
+  number: number
+  submitted_at: string
+  link: string | null
+  comment: string | null
+  file: { original_name: string; size_bytes: number; download_url: string } | null
+}
+
+export interface TaskComment {
+  id: string
+  author: { id: string; full_name: string }
+  text: string
+  created_at: string
+}
+
+/** Карточка задания студента: GET /api/v1/assignments/{id} + история сдачи и комментарии */
+export interface StudentAssignmentDetail extends StudentAssignment {
+  attempts: Attempt[]
+  comments: TaskComment[]
+}
+
+export interface SubmissionInput {
+  link: string
+  file: File | null
+  comment: string
+}
